@@ -1,0 +1,6 @@
+{
+  "name": "Strumary",
+  "description": "Digital Songbook & Chord Engine with auto-scroll, key transpose, capo calculator, and YouTube backsound player.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

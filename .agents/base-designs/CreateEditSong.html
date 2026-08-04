@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Strumary - Create &amp; Edit Song</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed": "#001a33",
+                        "on-tertiary-container": "#00334d",
+                        "outline": "#907898",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error": "#ffffff",
+                        "surface-container": "#f8eef8",
+                        "error": "#e53e3e",
+                        "tertiary-fixed": "#c8eaff",
+                        "tertiary-container": "#40c0ee",
+                        "on-surface": "#2e1a28",
+                        "surface-container-highest": "#ece2ec",
+                        "outline-variant": "#dcc8e0",
+                        "surface-variant": "#f2e8f2",
+                        "background": "#fef7ff",
+                        "secondary-fixed": "#eedcff",
+                        "tertiary-fixed-dim": "#80d0f0",
+                        "surface-container-low": "#fbf2fb",
+                        "secondary": "#7c52aa",
+                        "on-secondary-container": "#2e2040",
+                        "on-primary-container": "#2e1a28",
+                        "inverse-primary": "#f0a0cc",
+                        "primary-container": "#f080c0",
+                        "primary": "#e040a0",
+                        "on-tertiary": "#ffffff",
+                        "on-background": "#2e1a28",
+                        "tertiary": "#0096cc",
+                        "on-primary-fixed": "#3d0028",
+                        "secondary-container": "#eedcff",
+                        "secondary-fixed-dim": "#c8a8e8",
+                        "inverse-surface": "#2e1a28",
+                        "surface-tint": "#e040a0",
+                        "surface-dim": "#e0d6e0",
+                        "primary-fixed": "#ffd6ee",
+                        "on-secondary": "#ffffff",
+                        "on-error-container": "#9b1c1c",
+                        "error-container": "#ffe8e8",
+                        "primary-fixed-dim": "#f0a0cc",
+                        "on-tertiary-fixed-variant": "#005580",
+                        "on-primary-fixed-variant": "#a02070",
+                        "inverse-on-surface": "#fef7ff",
+                        "on-surface-variant": "#604868",
+                        "surface": "#fef7ff",
+                        "on-secondary-fixed": "#1a1030",
+                        "surface-container-high": "#f2e8f2",
+                        "on-primary": "#ffffff",
+                        "surface-bright": "#fef7ff",
+                        "on-secondary-fixed-variant": "#4a3068"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["DM Sans"],
+                        "display": ["DM Sans"],
+                        "body": ["DM Sans"],
+                        "label": ["DM Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'DM Sans', sans-serif; background-color: #fef7ff; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .candy-input {
+            @apply bg-surface-variant/50 border-none rounded-full px-6 py-4 focus:ring-4 focus:ring-primary-container/30 transition-all duration-300 outline-none placeholder:text-on-surface-variant/50;
+        }
+        .bouncy-btn {
+            @apply transition-all duration-200 active:scale-95 hover:scale-[1.03] shadow-[0_4px_12px_rgba(224,64,160,0.2)];
+        }
+        .glass-panel {
+            @apply bg-surface/80 backdrop-blur-xl border border-white/40 shadow-xl;
+        }
+        .editor-textarea {
+            @apply w-full min-h-[400px] bg-transparent border-none focus:ring-0 text-lg leading-relaxed font-mono resize-none p-6 text-on-surface;
+            scrollbar-width: thin;
+            scrollbar-color: #f080c0 transparent;
+        }
+        .chord-pill {
+            @apply px-4 py-2 bg-secondary-fixed text-on-secondary-fixed-variant rounded-full text-sm font-bold cursor-pointer hover:bg-secondary-container transition-colors;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-on-surface">
+<!-- Top AppBar (JSON Mapping) -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface-dim/80 backdrop-blur-md bg-surface-container-low shadow-sm flex justify-between items-center px-6 py-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-2xl" style="font-variation-settings: 'FILL' 1;">music_note</span>
+<h1 class="text-2xl font-black text-primary tracking-tighter">STRUMARY</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:scale-105 transition-transform duration-200">settings</button>
+</div>
+</header>
+<!-- Navigation Drawer (Large Screens) -->
+<aside class="hidden lg:flex fixed left-0 top-0 h-full w-64 z-40 bg-surface border-r border-outline-variant flex-col py-6 gap-2 shadow-xl">
+<div class="text-3xl font-black text-primary py-8 px-6">STRUMARY</div>
+<nav class="flex flex-col gap-1">
+<a class="text-on-surface-variant mx-2 px-4 py-3 flex items-center gap-3 hover:bg-surface-variant rounded-full transition-colors hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">home</span> Home
+            </a>
+<a class="text-on-surface-variant mx-2 px-4 py-3 flex items-center gap-3 hover:bg-surface-variant rounded-full transition-colors hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">search</span> Search
+            </a>
+<a class="bg-primary-container text-on-primary-container rounded-full mx-2 px-4 py-3 font-bold flex items-center gap-3 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add_circle</span> Create
+            </a>
+<a class="text-on-surface-variant mx-2 px-4 py-3 flex items-center gap-3 hover:bg-surface-variant rounded-full transition-colors hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">library_music</span> Setlists
+            </a>
+<a class="text-on-surface-variant mx-2 px-4 py-3 flex items-center gap-3 hover:bg-surface-variant rounded-full transition-colors hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">person</span> Profile
+            </a>
+</nav>
+</aside>
+<!-- Main Content -->
+<main class="lg:ml-64 pt-24 pb-32 px-4 md:px-12 max-w-7xl mx-auto">
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+<!-- Left Side: Form Controls -->
+<div class="xl:col-span-4 space-y-6">
+<div class="bg-surface-container-low p-8 rounded-xl shadow-[0_8px_32px_rgba(124,82,170,0.1)] border border-white">
+<h2 class="text-2xl font-bold text-secondary mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined">edit_note</span> Song Details
+                    </h2>
+<div class="space-y-5">
+<div class="group">
+<label class="block text-sm font-bold text-on-surface-variant mb-2 ml-4">Song Title</label>
+<input class="candy-input w-full" placeholder="e.g. Candy Shop" type="text"/>
+</div>
+<div class="group">
+<label class="block text-sm font-bold text-on-surface-variant mb-2 ml-4">Artist Name</label>
+<input class="candy-input w-full" placeholder="e.g. 50 Cent (Acoustic)" type="text"/>
+</div>
+<div class="group">
+<label class="block text-sm font-bold text-on-surface-variant mb-2 ml-4">YouTube Backsound URL</label>
+<div class="relative">
+<input class="candy-input w-full pr-32" placeholder="https://youtube.com/..." type="url"/>
+<button class="absolute right-2 top-2 bottom-2 bg-tertiary text-on-tertiary px-4 rounded-full text-xs font-bold bouncy-btn">
+                                    PASTE LINK
+                                </button>
+</div>
+</div>
+<div class="pt-4">
+<button class="w-full bg-primary text-on-primary py-4 rounded-full font-bold text-lg bouncy-btn flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(224,64,160,0.3)]">
+<span class="material-symbols-outlined">cloud_upload</span>
+                                SAVE SONG
+                            </button>
+</div>
+</div>
+</div>
+<!-- Preview Card Placeholder -->
+<div class="hidden xl:block relative h-64 rounded-xl overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary/20 z-10"></div>
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-110" data-alt="A vibrant, candy-themed aesthetic photograph of a glossy pink acoustic guitar leaning against a lavender wall with soft neon lighting. The atmosphere is joyful and modern, with playful pastel confetti-like details floating in the air. High-key lighting emphasizes smooth, rounded surfaces and rich, saturated colors from the Candy design system." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDaahZfWuaD86weIIvcB8kTvQ06zMg8Zny46iGQK73Ic7oTukfgYhJqtAtiVtzghjcUYaHQF5whuWpa2ib4Glm0oJPyzb6_qPeDsnHgkAg_Hf5NB62Md0ft-2AwxFjXgiE9SHHlfi9T2cml9OduqEzljVtGWOehkz92aXgsZ5qrqMQis4zwJU-4B3qn4a6XopPyY-DXVMXLmvr1Uabi2y720KDSS-JOd1irZyvcMk0mTwwxdM7spd77Tg')"></div>
+<div class="absolute inset-0 z-20 flex flex-col justify-end p-6 bg-gradient-to-t from-background to-transparent">
+<span class="bg-secondary-fixed text-on-secondary-fixed-variant px-3 py-1 rounded-full text-xs font-bold w-fit mb-2">PRO TIP</span>
+<p class="text-sm font-medium text-on-surface-variant">Use brackets like <span class="text-primary font-bold">[C]</span> to highlight chords in the editor!</p>
+</div>
+</div>
+</div>
+<!-- Right Side: Markdown Editor -->
+<div class="xl:col-span-8">
+<div class="glass-panel rounded-xl flex flex-col h-full border-primary/10">
+<!-- Editor Toolbar -->
+<div class="p-4 border-b border-outline-variant flex flex-wrap items-center gap-3">
+<div class="flex items-center gap-1 bg-surface-container-highest px-3 py-1.5 rounded-full mr-2">
+<span class="material-symbols-outlined text-sm text-secondary">handyman</span>
+<span class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Quick Chords</span>
+</div>
+<button class="chord-pill" onclick="insertChord('[C]')">C</button>
+<button class="chord-pill" onclick="insertChord('[G]')">G</button>
+<button class="chord-pill" onclick="insertChord('[Am]')">Am</button>
+<button class="chord-pill" onclick="insertChord('[F]')">F</button>
+<button class="chord-pill" onclick="insertChord('[D]')">D</button>
+<button class="chord-pill" onclick="insertChord('[Em]')">Em</button>
+<div class="h-6 w-px bg-outline-variant mx-1"></div>
+<button class="p-2 hover:bg-primary-fixed rounded-full text-primary transition-colors">
+<span class="material-symbols-outlined">format_bold</span>
+</button>
+<button class="p-2 hover:bg-primary-fixed rounded-full text-primary transition-colors">
+<span class="material-symbols-outlined">format_italic</span>
+</button>
+<button class="p-2 hover:bg-primary-fixed rounded-full text-primary transition-colors">
+<span class="material-symbols-outlined">title</span>
+</button>
+</div>
+<!-- Text Area -->
+<div class="relative flex-grow">
+<textarea class="editor-textarea" id="editor" placeholder="[C] Sweet like candy to my [G] soul..."></textarea>
+</div>
+<!-- Bottom Status -->
+<div class="px-6 py-4 bg-surface-container/50 border-t border-outline-variant flex justify-between items-center text-xs font-bold text-on-surface-variant">
+<div class="flex gap-4">
+<span>LINES: 42</span>
+<span>CHORDS: 8</span>
+</div>
+<div class="flex items-center gap-1 text-tertiary">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+                            AUTOSAVED 2m AGO
+                        </div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 rounded-t-xl bg-surface border-t border-outline-variant bg-surface-container shadow-[0_-4px_20px_rgba(224,64,160,0.1)] flex justify-around items-center px-2 py-3 pb-safe">
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-fixed-dim/20 transition-all">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label font-medium text-label-sm">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-fixed-dim/20 transition-all">
+<span class="material-symbols-outlined">search</span>
+<span class="font-label font-medium text-label-sm">Search</span>
+</button>
+<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1.5 transition-all duration-300 ease-out">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add_circle</span>
+<span class="font-label font-medium text-label-sm">Create</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-fixed-dim/20 transition-all">
+<span class="material-symbols-outlined">library_music</span>
+<span class="font-label font-medium text-label-sm">Setlists</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-fixed-dim/20 transition-all">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label font-medium text-label-sm">Profile</span>
+</button>
+</nav>
+<script>
+        function insertChord(chord) {
+            const textarea = document.getElementById('editor');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value;
+            const before = text.substring(0, start);
+            const after = text.substring(end, text.length);
+            
+            textarea.value = before + chord + after;
+            textarea.focus();
+            textarea.selectionStart = textarea.selectionEnd = start + chord.length;
+        }
+
+        // Bouncy interaction for all buttons
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.classList.add('scale-90');
+                setTimeout(() => this.classList.remove('scale-90'), 100);
+            });
+        });
+    </script>
+</body></html>

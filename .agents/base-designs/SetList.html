@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Strumary - Setlists</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed": "#001a33",
+                        "on-tertiary-container": "#00334d",
+                        "outline": "#907898",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error": "#ffffff",
+                        "surface-container": "#f8eef8",
+                        "error": "#e53e3e",
+                        "tertiary-fixed": "#c8eaff",
+                        "tertiary-container": "#40c0ee",
+                        "on-surface": "#2e1a28",
+                        "surface-container-highest": "#ece2ec",
+                        "outline-variant": "#dcc8e0",
+                        "surface-variant": "#f2e8f2",
+                        "background": "#fef7ff",
+                        "secondary-fixed": "#eedcff",
+                        "tertiary-fixed-dim": "#80d0f0",
+                        "surface-container-low": "#fbf2fb",
+                        "secondary": "#7c52aa",
+                        "on-secondary-container": "#2e2040",
+                        "on-primary-container": "#2e1a28",
+                        "inverse-primary": "#f0a0cc",
+                        "primary-container": "#f080c0",
+                        "primary": "#e040a0",
+                        "on-tertiary": "#ffffff",
+                        "on-background": "#2e1a28",
+                        "tertiary": "#0096cc",
+                        "on-primary-fixed": "#3d0028",
+                        "secondary-container": "#eedcff",
+                        "secondary-fixed-dim": "#c8a8e8",
+                        "inverse-surface": "#2e1a28",
+                        "surface-tint": "#e040a0",
+                        "surface-dim": "#e0d6e0",
+                        "primary-fixed": "#ffd6ee",
+                        "on-secondary": "#ffffff",
+                        "on-error-container": "#9b1c1c",
+                        "error-container": "#ffe8e8",
+                        "primary-fixed-dim": "#f0a0cc",
+                        "on-tertiary-fixed-variant": "#005580",
+                        "on-primary-fixed-variant": "#a02070",
+                        "inverse-on-surface": "#fef7ff",
+                        "on-surface-variant": "#604868",
+                        "surface": "#fef7ff",
+                        "on-secondary-fixed": "#1a1030",
+                        "surface-container-high": "#f2e8f2",
+                        "on-primary": "#ffffff",
+                        "surface-bright": "#fef7ff",
+                        "on-secondary-fixed-variant": "#4a3068"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["DM Sans"],
+                        "display": ["DM Sans"],
+                        "body": ["DM Sans"],
+                        "label": ["DM Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'DM Sans', sans-serif; background-color: #fef7ff; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px rgba(224, 64, 160, 0.1);
+        }
+        .bouncy-hover { transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .bouncy-hover:hover { transform: scale(1.03); }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .gloss-overlay {
+            background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 50%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen pb-24">
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface-dim/80 backdrop-blur-md bg-surface-container-low shadow-sm px-6 py-4 flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-2xl">music_note</span>
+<h1 class="text-2xl font-black text-primary tracking-tighter">STRUMARY</h1>
+</div>
+<button class="hover:scale-105 transition-transform duration-200 active:scale-95 text-primary">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</header>
+<!-- Side Navigation (Web) -->
+<aside class="fixed left-0 top-0 h-full w-64 z-40 bg-surface border-r border-outline-variant shadow-xl hidden lg:flex flex-col h-full py-6 gap-2">
+<div class="text-3xl font-black text-primary py-8 px-6">STRUMARY</div>
+<nav class="flex flex-col gap-2">
+<a class="text-on-surface-variant mx-2 px-4 py-3 hover:bg-surface-variant rounded-full transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">home</span> Home
+            </a>
+<a class="text-on-surface-variant mx-2 px-4 py-3 hover:bg-surface-variant rounded-full transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">search</span> Search
+            </a>
+<a class="text-on-surface-variant mx-2 px-4 py-3 hover:bg-surface-variant rounded-full transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">add_circle</span> Create
+            </a>
+<a class="bg-primary-container text-on-primary-container rounded-full mx-2 px-4 py-3 font-bold flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">library_music</span> Setlists
+            </a>
+<a class="text-on-surface-variant mx-2 px-4 py-3 hover:bg-surface-variant rounded-full transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">person</span> Profile
+            </a>
+</nav>
+</aside>
+<!-- Main Content -->
+<main class="pt-24 px-6 lg:ml-64 max-w-7xl mx-auto">
+<header class="mb-8">
+<h2 class="text-3xl font-bold text-on-surface mb-2">Your Setlists</h2>
+<p class="text-on-surface-variant">Manage your gigs and practice sessions</p>
+</header>
+<!-- Bento Grid Layout for Setlists -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Card 1: Saturday Jam -->
+<div class="glass-card rounded-lg overflow-hidden relative bouncy-hover cursor-pointer group shadow-[0_8px_32px_rgba(224,64,160,0.15)]" onclick="openDetails('Saturday Jam')">
+<div class="h-40 bg-cover bg-center relative" data-alt="A vibrant digital illustration of a group of musicians jamming in a neon-lit pink and purple studio. Soft atmospheric haze and glossy textures reflect the candy aesthetic, with primary hot pink and secondary purple tones dominating the scene. The mood is energetic and joyful." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBlMFW7GZgj9VwNA2ualOJQpr0Ibggeku8XBB7Q2tEtle3fj1m7BKW0O9BHMkhzFfNG0ZS_-6k2yheGi6OPBizd_9rf4TR-8q4KTjzgHaTi3z3TOUp5JlQEy7eSxlHkDCzUEUth049eA5iLTJPJ_aNw396dIFI4mwf7Ygz1_fuWvnIPihTkM7IGJmKggbdL9r-2xE9DIXfngHAfDNzVi5IQzeKw6mwseDKxD3eBYt9HKkuwfI0coRtF8Q')">
+<div class="absolute inset-0 gloss-overlay"></div>
+<div class="absolute top-4 right-4 bg-primary text-on-primary px-3 py-1 rounded-full text-xs font-bold shadow-lg">UPCOMING</div>
+</div>
+<div class="p-6">
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-xl font-bold text-on-surface">Saturday Jam</h3>
+<span class="material-symbols-outlined text-secondary">more_vert</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant text-sm mb-4">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span>Yesterday • 12 Songs</span>
+</div>
+<div class="flex -space-x-2">
+<div class="w-8 h-8 rounded-full border-2 border-surface bg-primary-fixed flex items-center justify-center text-[10px] font-bold text-on-primary-fixed">GT</div>
+<div class="w-8 h-8 rounded-full border-2 border-surface bg-secondary-fixed flex items-center justify-center text-[10px] font-bold text-on-secondary-fixed">BA</div>
+<div class="w-8 h-8 rounded-full border-2 border-surface bg-tertiary-fixed flex items-center justify-center text-[10px] font-bold text-on-tertiary-fixed">+2</div>
+</div>
+</div>
+</div>
+<!-- Card 2: Acoustic Night -->
+<div class="glass-card rounded-lg overflow-hidden relative bouncy-hover cursor-pointer group shadow-[0_8px_32px_rgba(0,150,204,0.15)]" onclick="openDetails('Acoustic Night')">
+<div class="h-40 bg-cover bg-center relative" data-alt="A high-end 3D render of a single acoustic guitar resting against a sky-blue velvet chair. The scene is illuminated by soft, warm light-mode lighting, creating a serene and modern atmosphere. Glossy surfaces and pastel sky-blue and mint-green accents define the playful candy palette." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD3QSIZpcLOhrQ3izw2eju30PRuKIQ5pIzwewm8c2lsE41z9xUxJqHipOJ-ks-0clNxuRe6nRJNOEk1pWF-ajDfQ0VBn4yYaSCHucD-_Q6P97mCMFAkLeC08KNq7Neep0SHkgFCx9NAH7OR7_g9FpuyPQhPDmTZr7gntge1XnGPTe-sbOW4WHrWx8i8p6RmVVhuY6DIgdmFmSzYyul9lfpMF4ooZm76IH6xOnBTnZfPHggFo2R8JZVlgw')">
+<div class="absolute inset-0 gloss-overlay"></div>
+</div>
+<div class="p-6">
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-xl font-bold text-on-surface">Acoustic Night</h3>
+<span class="material-symbols-outlined text-secondary">more_vert</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant text-sm mb-4">
+<span class="material-symbols-outlined text-sm">event</span>
+<span>Oct 24 • 8 Songs</span>
+</div>
+<div class="flex gap-2">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed px-3 py-1 rounded-full text-xs font-bold">Chill</span>
+<span class="bg-secondary-fixed text-on-secondary-fixed px-3 py-1 rounded-full text-xs font-bold">Solo</span>
+</div>
+</div>
+</div>
+<!-- Card 3: Rock Anthems -->
+<div class="glass-card rounded-lg overflow-hidden relative bouncy-hover cursor-pointer group shadow-[0_8px_32px_rgba(124,82,170,0.15)]" onclick="openDetails('Rock Anthems')">
+<div class="h-40 bg-cover bg-center relative" data-alt="Dynamic 3D abstract shapes with a metallic glossy finish in vibrant hot pink and deep purple, spiraling together to represent the energy of rock music. The background is a clean, very light pink-white, keeping the high-key candy theme. Bright, colorful shadows ground the floating elements." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAgPyaGA4jM9h7t3Jf2ly2fN9zPAjBHwJlq9GIznWLbr1oWjvxUpWOYJRoJ2DQ4KMp048XEckQ7hOZGXw86_W1nEpn8SNIN7R2ROYzZOrGhVoEj8Jxmb-7__egO_VSDeNwUzHFmjttprsDk4XUrlMfBDzftlq2e-x_iT1B327lev11zb9If1NxnVoiltcsChKX3BhAoSGpKfgjqUr8Puljm2SOsWmY_ijsDVHRz241pxkieFzVJ9NQDsg')">
+<div class="absolute inset-0 gloss-overlay"></div>
+</div>
+<div class="p-6">
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-xl font-bold text-on-surface">Rock Anthems</h3>
+<span class="material-symbols-outlined text-secondary">more_vert</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant text-sm mb-4">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+<span>Favorite • 22 Songs</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[80%] rounded-full shadow-[0_0_8px_rgba(224,64,160,0.4)]"></div>
+</div>
+<p class="text-[10px] mt-1 text-on-surface-variant font-bold">80% MASTERED</p>
+</div>
+</div>
+<!-- Card 4: New Setlist Placeholder -->
+<div class="border-2 border-dashed border-outline-variant rounded-lg flex flex-col items-center justify-center p-12 bouncy-hover cursor-pointer group hover:border-primary hover:bg-primary-fixed/20 transition-all">
+<div class="w-16 h-16 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-[0_4px_16px_rgba(224,64,160,0.2)]">
+<span class="material-symbols-outlined text-3xl">add</span>
+</div>
+<span class="text-lg font-bold text-on-surface-variant group-hover:text-primary">Create New Setlist</span>
+</div>
+</div>
+<!-- Detailed View (Hidden by default) -->
+<div class="fixed inset-0 z-[60] bg-background/95 backdrop-blur-xl translate-y-full transition-transform duration-500 ease-in-out p-6 lg:ml-64 flex flex-col" id="details-view">
+<div class="flex items-center justify-between mb-8">
+<button class="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center text-primary shadow-sm" onclick="closeDetails()">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h2 class="text-2xl font-black text-on-surface tracking-tight" id="details-title"></h2>
+<button class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+</div>
+<div class="flex-1 overflow-y-auto space-y-4 pb-24">
+<div class="glass-card p-4 rounded-lg flex items-center gap-4 bouncy-hover">
+<div class="w-12 h-12 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center font-bold">1</div>
+<div class="flex-1">
+<h4 class="font-bold text-on-surface">Neon Summer</h4>
+<p class="text-xs text-on-surface-variant">E Major • 120 BPM</p>
+</div>
+<span class="material-symbols-outlined text-outline">drag_handle</span>
+</div>
+<div class="glass-card p-4 rounded-lg flex items-center gap-4 bouncy-hover">
+<div class="w-12 h-12 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant flex items-center justify-center font-bold">2</div>
+<div class="flex-1">
+<h4 class="font-bold text-on-surface">Starlight Drift</h4>
+<p class="text-xs text-on-surface-variant">A Minor • 95 BPM</p>
+</div>
+<span class="material-symbols-outlined text-outline">drag_handle</span>
+</div>
+<div class="glass-card p-4 rounded-lg flex items-center gap-4 bouncy-hover">
+<div class="w-12 h-12 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant flex items-center justify-center font-bold">3</div>
+<div class="flex-1">
+<h4 class="font-bold text-on-surface">Candy Rush</h4>
+<p class="text-xs text-on-surface-variant">D Major • 140 BPM</p>
+</div>
+<span class="material-symbols-outlined text-outline">drag_handle</span>
+</div>
+<div class="glass-card p-4 rounded-lg flex items-center gap-4 bouncy-hover">
+<div class="w-12 h-12 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center font-bold">4</div>
+<div class="flex-1">
+<h4 class="font-bold text-on-surface">Midnight Snack</h4>
+<p class="text-xs text-on-surface-variant">C# Minor • 110 BPM</p>
+</div>
+<span class="material-symbols-outlined text-outline">drag_handle</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Bar (Mobile) -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 rounded-t-xl bg-surface border-t border-outline-variant bg-surface-container shadow-[0_-4px_20px_rgba(224,64,160,0.1)] flex justify-around items-center px-2 py-3 pb-safe">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-fixed-dim/20 transition-all duration-300" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label font-medium text-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-fixed-dim/20 transition-all duration-300" href="#">
+<span class="material-symbols-outlined">search</span>
+<span class="font-label font-medium text-label-sm">Search</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-fixed-dim/20 transition-all duration-300" href="#">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="font-label font-medium text-label-sm">Create</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1.5 transition-all duration-300 ease-out" href="#">
+<span class="material-symbols-outlined">library_music</span>
+<span class="font-label font-medium text-label-sm">Setlists</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-fixed-dim/20 transition-all duration-300" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label font-medium text-label-sm">Profile</span>
+</a>
+</nav>
+<script>
+        function openDetails(title) {
+            const view = document.getElementById('details-view');
+            document.getElementById('details-title').innerText = title;
+            view.classList.remove('translate-y-full');
+            view.classList.add('translate-y-0');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDetails() {
+            const view = document.getElementById('details-view');
+            view.classList.remove('translate-y-0');
+            view.classList.add('translate-y-full');
+            document.body.style.overflow = '';
+        }
+
+        // Atmospheric float animation
+        const cards = document.querySelectorAll('.glass-card');
+        cards.forEach((card, i) => {
+            card.style.animation = `float ${3 + i}s ease-in-out infinite alternate`;
+        });
+    </script>
+<style>
+        @keyframes float {
+            from { transform: translateY(0); }
+            to { transform: translateY(-5px); }
+        }
+    </style>
+</body></html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>Strumary - Search &amp; Discovery</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed": "#001a33",
+                        "on-tertiary-container": "#00334d",
+                        "outline": "#907898",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error": "#ffffff",
+                        "surface-container": "#f8eef8",
+                        "error": "#e53e3e",
+                        "tertiary-fixed": "#c8eaff",
+                        "tertiary-container": "#40c0ee",
+                        "on-surface": "#2e1a28",
+                        "surface-container-highest": "#ece2ec",
+                        "outline-variant": "#dcc8e0",
+                        "surface-variant": "#f2e8f2",
+                        "background": "#fef7ff",
+                        "secondary-fixed": "#eedcff",
+                        "tertiary-fixed-dim": "#80d0f0",
+                        "surface-container-low": "#fbf2fb",
+                        "secondary": "#7c52aa",
+                        "on-secondary-container": "#2e2040",
+                        "on-primary-container": "#2e1a28",
+                        "inverse-primary": "#f0a0cc",
+                        "primary-container": "#f080c0",
+                        "primary": "#e040a0",
+                        "on-tertiary": "#ffffff",
+                        "on-background": "#2e1a28",
+                        "tertiary": "#0096cc",
+                        "on-primary-fixed": "#3d0028",
+                        "secondary-container": "#eedcff",
+                        "secondary-fixed-dim": "#c8a8e8",
+                        "inverse-surface": "#2e1a28",
+                        "surface-tint": "#e040a0",
+                        "surface-dim": "#e0d6e0",
+                        "primary-fixed": "#ffd6ee",
+                        "on-secondary": "#ffffff",
+                        "on-error-container": "#9b1c1c",
+                        "error-container": "#ffe8e8",
+                        "primary-fixed-dim": "#f0a0cc",
+                        "on-tertiary-fixed-variant": "#005580",
+                        "on-primary-fixed-variant": "#a02070",
+                        "inverse-on-surface": "#fef7ff",
+                        "on-surface-variant": "#604868",
+                        "surface": "#fef7ff",
+                        "on-secondary-fixed": "#1a1030",
+                        "surface-container-high": "#f2e8f2",
+                        "on-primary": "#ffffff",
+                        "surface-bright": "#fef7ff",
+                        "on-secondary-fixed-variant": "#4a3068"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["DM Sans"],
+                        "display": ["DM Sans"],
+                        "body": ["DM Sans"],
+                        "label": ["DM Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'DM Sans', sans-serif; background-color: #fef7ff; -webkit-tap-highlight-color: transparent; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-pink { background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(12px); border: 1px solid rgba(224, 64, 160, 0.2); }
+        .gummy-shadow-pink { box-shadow: 0 8px 24px rgba(224, 64, 160, 0.25); }
+        .gummy-shadow-purple { box-shadow: 0 8px 24px rgba(124, 82, 170, 0.25); }
+        .gummy-shadow-blue { box-shadow: 0 8px 24px rgba(0, 150, 204, 0.25); }
+        .custom-scrollbar::-webkit-scrollbar { display: none; }
+        .custom-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-background text-on-surface selection:bg-primary-container selection:text-on-primary-container">
+<!-- Navigation Drawer (Desktop) -->
+<aside class="fixed left-0 top-0 h-full w-64 z-40 bg-surface border-r border-outline-variant shadow-xl hidden lg:flex flex-col h-full py-6 gap-2">
+<div class="text-3xl font-black text-primary py-8 px-6 flex items-center gap-3">
+<img alt="Strumary Logo" class="w-10 h-10 object-contain rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCf36sQKR5Zi1T2wPMR-vvu7N4rVNipvq767PY_hM02Yx91nx12BvBeCpxgreLcFJVNSbrpH_szI3QvIibTIZWFbtkoiaMs2KW3umlvcQ3cc0BBKlVHV9VN4pF2q6FdSu-nYjqzMd-4bhfJwpLJ6GknPDdDRQXnSN0qnsYcflbFX2dZ49VsNeEwyP-f7K-ViLmVO02jayytCUPZ1JFajG0dm87KgHIv5R7j8ciDVaLvYxQUBXiWbKbp4g"/>
+<span>STRUMARY</span>
+</div>
+<nav class="flex flex-col gap-1">
+<a class="text-on-surface-variant mx-2 px-4 py-3 hover:bg-surface-variant rounded-full transition-colors flex items-center gap-3 hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-medium">Home</span>
+</a>
+<a class="bg-primary-container text-on-primary-container rounded-full mx-2 px-4 py-3 font-bold flex items-center gap-3 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">search</span>
+<span class="font-medium">Search</span>
+</a>
+<a class="text-on-surface-variant mx-2 px-4 py-3 hover:bg-surface-variant rounded-full transition-colors flex items-center gap-3 hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="font-medium">Create</span>
+</a>
+<a class="text-on-surface-variant mx-2 px-4 py-3 hover:bg-surface-variant rounded-full transition-colors flex items-center gap-3 hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">library_music</span>
+<span class="font-medium">Setlists</span>
+</a>
+<a class="text-on-surface-variant mx-2 px-4 py-3 hover:bg-surface-variant rounded-full transition-colors flex items-center gap-3 hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-medium">Profile</span>
+</a>
+</nav>
+</aside>
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-md bg-surface-container-low shadow-sm lg:pl-64">
+<div class="flex justify-between items-center px-6 py-4 w-full">
+<div class="flex items-center gap-3">
+<div class="lg:hidden">
+<img alt="Strumary Logo" class="w-8 h-8 object-contain rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCf36sQKR5Zi1T2wPMR-vvu7N4rVNipvq767PY_hM02Yx91nx12BvBeCpxgreLcFJVNSbrpH_szI3QvIibTIZWFbtkoiaMs2KW3umlvcQ3cc0BBKlVHV9VN4pF2q6FdSu-nYjqzMd-4bhfJwpLJ6GknPDdDRQXnSN0qnsYcflbFX2dZ49VsNeEwyP-f7K-ViLmVO02jayytCUPZ1JFajG0dm87KgHIv5R7j8ciDVaLvYxQUBXiWbKbp4g"/>
+</div>
+<h1 class="font-headline font-bold text-headline-sm text-primary tracking-tighter text-2xl">STRUMARY</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-primary hover:scale-105 active:scale-95 transition-all duration-200">
+<span class="material-symbols-outlined">music_note</span>
+</button>
+<button class="text-primary hover:scale-105 active:scale-95 transition-all duration-200">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="lg:ml-64 pt-24 pb-32 px-6">
+<!-- Search Section -->
+<section class="max-w-4xl mx-auto mb-10">
+<div class="relative group">
+<div class="absolute inset-y-0 left-5 flex items-center pointer-events-none text-primary">
+<span class="material-symbols-outlined">search</span>
+</div>
+<input class="w-full pl-14 pr-6 py-5 bg-surface-container-high border-none rounded-full focus:ring-4 focus:ring-primary/20 text-on-surface placeholder:text-on-surface-variant/60 font-medium text-lg transition-all shadow-sm" placeholder="Find artist, song, or lyrics..." type="text"/>
+<div class="absolute inset-y-0 right-4 flex items-center">
+<button class="bg-primary text-on-primary w-10 h-10 rounded-full flex items-center justify-center hover:scale-110 transition-transform gummy-shadow-pink">
+<span class="material-symbols-outlined">tune</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Trending Songs Carousel -->
+<section class="mb-12">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-2xl font-black text-on-surface flex items-center gap-2">
+                    Trending Now <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</h2>
+<button class="text-secondary font-bold text-sm hover:underline">View All</button>
+</div>
+<div class="flex gap-6 overflow-x-auto custom-scrollbar pb-6 -mx-6 px-6 snap-x">
+<!-- Trending Card 1 -->
+<div class="flex-shrink-0 w-72 h-96 rounded-xl relative overflow-hidden gummy-shadow-pink snap-start group transition-transform hover:scale-[1.02] cursor-pointer">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A vibrant, candy-colored digital illustration of a futuristic female pop star singing on a stage with neon pink and purple lights. The art style is glossy, hyper-modern, and features playful bubbly shapes and floating music notes in the air. High saturation, light-mode friendly aesthetics." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA6YDSC25Fn09eVbxIzNSpEYC87yPtpGOWaQ_ycs7QJIlXZXoqBMjN9snSjpVcedkhjXXuAxsiC0BMDOmGyXXLM0k2fVL6w0_Jl9_5UjPIVg8Ml4TNETIXboakoqfIdZCNCU9vvyayF0e-BxZwi5xjMfTUl5qVKeydbqxBTvpQjdyTyHfLnnHmoGQZN7m3zHdEde_r9JaYFKsrFl5CSF-AksofCM61MVYG9jMAVsq1P9xzN4hPu3DMhNw')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/90 via-transparent to-transparent"></div>
+<div class="absolute bottom-6 left-6 right-6">
+<span class="bg-white/30 backdrop-blur-md text-white text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">Pop • Dance</span>
+<h3 class="text-white text-2xl font-black leading-tight">Gummy Heartbeat</h3>
+<p class="text-white/80 font-medium">Lollipop Vibes</p>
+</div>
+<div class="absolute top-4 right-4 bg-white/20 backdrop-blur-md w-12 h-12 rounded-full flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+</div>
+<!-- Trending Card 2 -->
+<div class="flex-shrink-0 w-72 h-96 rounded-xl relative overflow-hidden gummy-shadow-purple snap-start group transition-transform hover:scale-[1.02] cursor-pointer">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="An energetic abstract painting with thick, glossy purple and blue strokes, resembling liquid candy or taffy. Floating geometric shapes and bright sparkles are scattered throughout the composition. The mood is joyful, upbeat, and modern, perfectly fitting a vibrant pop music theme." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBVyeJvPZVyA2UekmkwRI164BF0OZwrOvYWMpAW5zhsGts_xwN9hdv1mGrwPQ0F0fdQO2uvBPpgvLsMDQKnDWW_4Cia5yCIE_QkIBDR9oZ3iaqGKgYXuIL9jOHZLjUn0880bd_Drr3QYW56NQ5-7CxawvsFKsm32k0JI6B1F6cjmuNDKAXxBehCU7YMIMwdSSLa1tmdVxLs8ifJRUjHXA6PP7TkNNIZtKzLjjZcxl2WWG4rFGxh-VsioQ')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-secondary/90 via-transparent to-transparent"></div>
+<div class="absolute bottom-6 left-6 right-6">
+<span class="bg-white/30 backdrop-blur-md text-white text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">Indie • Chill</span>
+<h3 class="text-white text-2xl font-black leading-tight">Neon Sunset</h3>
+<p class="text-white/80 font-medium">Violet Dreamers</p>
+</div>
+<div class="absolute top-4 right-4 bg-white/20 backdrop-blur-md w-12 h-12 rounded-full flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+</div>
+<!-- Trending Card 3 -->
+<div class="flex-shrink-0 w-72 h-96 rounded-xl relative overflow-hidden gummy-shadow-blue snap-start group transition-transform hover:scale-[1.02] cursor-pointer">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A high-end 3D character design of a cute robot playing a sky blue guitar. The robot has a smooth, porcelain-like finish with colorful accents. The background is a soft, minimalist studio setting with bright, airy lighting. Playful and high-tech feel with pastel blue and white colors." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB0859uyrJOmXIMszECM4vPjlsdrh5rxMSKsQXDYnvIxSYIcKJc0z5R2JvXdFBG83G7kHS9pS7BtrHCelUeuWWuReGOAovIEAPAz0LW1AhDWV71ChPvIPYPVVoAua1_hrTEqGirMyQvaju2hCeD4UeM3fI1hjy1zepHFD1gVMJc6cYUOmqTtdglN8TpVIjwJYD8LyNhA0Xez_NJiqhvnevudAeshKqVMl3RbkLaQ3PMb-sanrVer8_S9A')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-tertiary/90 via-transparent to-transparent"></div>
+<div class="absolute bottom-6 left-6 right-6">
+<span class="bg-white/30 backdrop-blur-md text-white text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">Electronic</span>
+<h3 class="text-white text-2xl font-black leading-tight">Digital Bubble</h3>
+<p class="text-white/80 font-medium">Circuit Candy</p>
+</div>
+<div class="absolute top-4 right-4 bg-white/20 backdrop-blur-md w-12 h-12 rounded-full flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+</div>
+</div>
+</section>
+<!-- New Additions List -->
+<section class="max-w-4xl mx-auto">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-2xl font-black text-on-surface">New Additions</h2>
+<div class="flex gap-2">
+<span class="bg-primary-fixed text-on-primary-fixed text-xs font-bold px-3 py-1 rounded-full">Recent</span>
+</div>
+</div>
+<div class="grid gap-4">
+<!-- List Item 1 -->
+<div class="flex items-center p-4 bg-surface rounded-xl hover:bg-surface-container transition-all cursor-pointer group hover:translate-x-2">
+<div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 relative">
+<img class="w-full h-full object-cover" data-alt="Close-up of a glossy, translucent electric guitar body in hot pink, with soft reflections of studio lights. The texture looks like hard candy. The background is a soft off-white, maintaining a clean and vibrant aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8H5gmozc4MBBTVPKOCMOV13xj_fVh_8caX4UXmtR6QGKTtw63BzbChr5MzB8tp5ULyS2aUrg0wGZzX-qYSJR7KHwfcPNTyOhtU6RO93z9SPMZvXQtveTrRcA95lYrLdIOtWF-kb0ZBXJHdETtFyBYYpmnjugM-LiDJH7g_ry-vHviShKIHlWtmxI1uWAs6xTwwa-ZdWLbOQltM0NJXzJ5hBAjKlbteYU4yJXFLfftEvM6g4yB4PVsvA"/>
+<div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">play_circle</span>
+</div>
+</div>
+<div class="ml-4 flex-grow">
+<h4 class="font-bold text-on-surface">Sweet Serenade</h4>
+<p class="text-sm text-on-surface-variant">The Pastels</p>
+</div>
+<div class="text-on-surface-variant text-sm font-medium mr-4 hidden sm:block">3:42</div>
+<div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-secondary hover:bg-secondary/10 transition-colors">
+<span class="material-symbols-outlined">favorite</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-secondary hover:bg-secondary/10 transition-colors">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+<!-- List Item 2 -->
+<div class="flex items-center p-4 bg-surface rounded-xl hover:bg-surface-container transition-all cursor-pointer group hover:translate-x-2 border-l-4 border-tertiary shadow-sm">
+<div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 relative">
+<img class="w-full h-full object-cover" data-alt="A macro photograph of colorful vinyl records stacked together, with a focus on a bright teal record with a pink label. The lighting is soft and cheerful, highlighting the smooth surfaces and vibrant colors. Playful and nostalgic atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1SELYxyqAFFLOA3XZu1j8D6s3JmCO4j-c3QAaoeADHW7arhLGf_bk5DNscbuvoQhPr4A1SZ1W4tT6IyDaRwxbUvnW9QGA4hjWOpkwh0fE936pllBAdbN87pUVvStG_XRqUCoDW1sK3-RT4NwKua9SR3mMAGT-cOHXqeMfPb41gzlhOZvs-oM83ZFUy2xNptOrDsMjdG5fVOG7LrYukmWo4-Z-zPzE60ilBuwYgfSYzP2w_q2G23YUcg"/>
+<div class="absolute inset-0 bg-tertiary/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">play_circle</span>
+</div>
+</div>
+<div class="ml-4 flex-grow">
+<h4 class="font-bold text-on-surface">Candy Coated Dreams</h4>
+<p class="text-sm text-on-surface-variant">Sugar High Band</p>
+</div>
+<div class="text-on-surface-variant text-sm font-medium mr-4 hidden sm:block">2:58</div>
+<div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-secondary hover:bg-secondary/10 transition-colors">
+<span class="material-symbols-outlined">favorite</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-secondary hover:bg-secondary/10 transition-colors">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+<!-- List Item 3 -->
+<div class="flex items-center p-4 bg-surface rounded-xl hover:bg-surface-container transition-all cursor-pointer group hover:translate-x-2">
+<div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 relative">
+<img class="w-full h-full object-cover" data-alt="Abstract 3D rendered music notes that look like inflated balloons in shades of lavender, sky blue, and pink. They are floating in a bright, clean minimalist room. The style is joyful and soft with a bouncy feel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBarTmuvBRDEtDyqiATOS5gf2TQZdT9khb_EtwMtWTVlr55JR_1kT2JXKyage5406UDdi6_UIQ7DxGag4ayt5ERhxxP5JUvf6X-EtiwyjnuTktrCu6aBjkld301q8fUEFdcxdc2wV9gYPqd5vitmR9poHxcENArzCK0hOv7u3sAr0limhlX6jJwQR7ZdoLiGF771G9z4zy7I2xUvaCKU_R5CBIZaP9f3TYdB3oR0g3QLWIJplumMcDbw"/>
+<div class="absolute inset-0 bg-secondary/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">play_circle</span>
+</div>
+</div>
+<div class="ml-4 flex-grow">
+<h4 class="font-bold text-on-surface">Velvet Sky</h4>
+<p class="text-sm text-on-surface-variant">Chill Clouds</p>
+</div>
+<div class="text-on-surface-variant text-sm font-medium mr-4 hidden sm:block">4:15</div>
+<div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-secondary hover:bg-secondary/10 transition-colors">
+<span class="material-symbols-outlined">favorite</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-secondary hover:bg-secondary/10 transition-colors">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar (Mobile) -->
+<footer class="fixed bottom-0 w-full z-50 rounded-t-xl md:hidden bg-surface-container border-t border-outline-variant shadow-[0_-4px_20px_rgba(224,64,160,0.1)]">
+<nav class="flex justify-around items-center px-2 py-3 w-full pb-safe">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-fixed-dim/20 transition-all duration-300 active:scale-90 p-2 rounded-full" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label font-medium text-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1.5 transition-all duration-300 ease-out active:scale-90" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">search</span>
+<span class="font-label font-medium text-label-sm">Search</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-fixed-dim/20 transition-all duration-300 active:scale-90 p-2 rounded-full" href="#">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="font-label font-medium text-label-sm">Create</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-fixed-dim/20 transition-all duration-300 active:scale-90 p-2 rounded-full" href="#">
+<span class="material-symbols-outlined">library_music</span>
+<span class="font-label font-medium text-label-sm">Setlists</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-fixed-dim/20 transition-all duration-300 active:scale-90 p-2 rounded-full" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label font-medium text-label-sm">Profile</span>
+</a>
+</nav>
+</footer>
+<!-- Interactive Layer -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.snap-start');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.style.transform = 'scale(1.03) translateY(-8px)';
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'scale(1) translateY(0)';
+                });
+            });
+
+            // Smooth search focus effect
+            const searchInput = document.querySelector('input');
+            searchInput.addEventListener('focus', () => {
+                searchInput.parentElement.classList.add('scale-[1.01]');
+            });
+            searchInput.addEventListener('blur', () => {
+                searchInput.parentElement.classList.remove('scale-[1.01]');
+            });
+        });
+    </script>
+</body></html>
