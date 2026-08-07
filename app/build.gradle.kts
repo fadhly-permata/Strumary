@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example"
+    namespace = "fp.strumary"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.aistudio.strumary.guitarchord"
+        applicationId = "com.fp.strumary"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
@@ -57,6 +57,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.jsoup)
 
     // Room
     implementation(libs.androidx.room.runtime)
