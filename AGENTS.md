@@ -23,7 +23,8 @@ Seluruh daftar revisi, instruksi perbaikan, dan status pengerjaan disimpan secar
 Saat pengguna memberikan daftar revisi atau poin perubahan baru:
 1. AI Agent membaca file `/REVISIONS.md` (atau membuatnya jika belum ada).
 2. AI Agent memasukkan poin-poin revisi baru tersebut ke dalam daftar dengan status `[ ] PENDING`.
-3. AI Agent memberikan konfirmasi singkat daftar revisi yang telah dicatat.
+3. **PENTING**: AI Agent **TIDAK BOLEH** langsung mengedit kode/menjalankan pengerjaan saat penambahan revisi. Pengerjaan baru dimulai hanya ketika ada perintah "mulai revisi".
+4. AI Agent memberikan konfirmasi singkat daftar revisi yang telah dicatat.
 
 ### B. Mulai Pengerjaan (`mulai revisi` / `start revision`)
 Saat pengguna meminta memulai pengerjaan revisi:
