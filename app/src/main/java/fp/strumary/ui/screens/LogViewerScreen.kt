@@ -27,11 +27,15 @@ import androidx.compose.ui.unit.sp
 import fp.strumary.ui.theme.*
 import fp.strumary.util.AppLogger
 import fp.strumary.util.LogEntry
+import fp.strumary.util.AppLanguage
+import fp.strumary.util.Localization
 import fp.strumary.util.LogLevel
+import fp.strumary.util.StringKey
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogViewerScreen(
+    appLanguage: AppLanguage = AppLanguage.INDONESIAN,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -71,11 +75,11 @@ fun LogViewerScreen(
                         )
                         Column {
                             Text(
-                                text = "System Log (Log Dog)",
+                                text = Localization.getString(StringKey.SYSTEM_LOGS, appLanguage),
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                             )
                             Text(
-                                text = "${logs.size} entri tercatat",
+                                text = "${logs.size} entries",
                                 style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
                             )
                         }
@@ -83,7 +87,7 @@ fun LogViewerScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("log_back_button")) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Kembali")
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
@@ -133,7 +137,7 @@ fun LogViewerScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Cari log (URL, pesan, error)...") },
+                    placeholder = { Text(Localization.getString(StringKey.SEARCH_LOGS_HINT, appLanguage)) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
@@ -155,7 +159,7 @@ fun LogViewerScreen(
                     FilterChip(
                         selected = selectedFilter == "ALL",
                         onClick = { selectedFilter = "ALL" },
-                        label = { Text("Semua (${logs.size})") }
+                        label = { Text("${Localization.getString(StringKey.LOG_FILTER_ALL, appLanguage)} (${logs.size})") }
                     )
                     FilterChip(
                         selected = selectedFilter == "SCRAPER",
@@ -165,12 +169,12 @@ fun LogViewerScreen(
                     FilterChip(
                         selected = selectedFilter == "ERROR",
                         onClick = { selectedFilter = "ERROR" },
-                        label = { Text("Error") }
+                        label = { Text(Localization.getString(StringKey.LOG_FILTER_ERROR, appLanguage)) }
                     )
                     FilterChip(
                         selected = selectedFilter == "SUCCESS",
                         onClick = { selectedFilter = "SUCCESS" },
-                        label = { Text("Sukses") }
+                        label = { Text(Localization.getString(StringKey.LOG_FILTER_SUCCESS, appLanguage)) }
                     )
                 }
             }

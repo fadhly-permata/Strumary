@@ -28,6 +28,7 @@ fun StrumaryNavApp(
     val currentRoute = rawRoute.substringBefore("?")
 
     val stageModeEnabled by viewModel.stageModeEnabled.collectAsState()
+    val appLanguage by viewModel.appLanguage.collectAsState()
 
     StrumaryTheme(stageMode = stageModeEnabled) {
         val showBottomBar = currentRoute in listOf("home", "create", "setlists", "profile")
@@ -48,6 +49,7 @@ fun StrumaryNavApp(
                 if (showBottomBar) {
                     StrumaryBottomNavigation(
                         currentRoute = currentRoute,
+                        appLanguage = appLanguage,
                         onNavigate = { route ->
                             if (currentRoute != route) {
                                 navController.navigate(route) {
@@ -129,6 +131,7 @@ fun StrumaryNavApp(
 
                     composable("logs") {
                         LogViewerScreen(
+                            appLanguage = appLanguage,
                             onBack = { navController.popBackStack() }
                         )
                     }

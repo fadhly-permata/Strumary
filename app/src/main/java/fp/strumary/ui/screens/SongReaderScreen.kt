@@ -30,11 +30,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fp.strumary.ui.components.ChordDiagramDialog
+import fp.strumary.ui.components.StrumaryTooltip
 import fp.strumary.ui.components.YouTubeWebViewPlayer
 import fp.strumary.ui.theme.*
 import fp.strumary.ui.viewmodel.SongViewModel
+import fp.strumary.util.AppLanguage
 import fp.strumary.util.ChordProParser
 import fp.strumary.util.FormattedLine
+import fp.strumary.util.Localization
+import fp.strumary.util.StringKey
 import fp.strumary.util.TransposeEngine
 import kotlinx.coroutines.delay
 import java.net.URLEncoder
@@ -58,6 +62,8 @@ fun SongReaderScreen(
     val isSearchingYouTube by viewModel.isSearchingYouTube.collectAsState()
     val selectedChordForDiagram by viewModel.selectedChordForDiagram.collectAsState()
     val isTimestampEditMode by viewModel.isTimestampEditMode.collectAsState()
+    val stageModeEnabled by viewModel.stageModeEnabled.collectAsState()
+    val appLanguage by viewModel.appLanguage.collectAsState()
 
     var showYtSearchDialog by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
@@ -96,7 +102,7 @@ fun SongReaderScreen(
         else {
             val currPos = youtubeState.currentPositionFloatSec
             if (allTimestampOccurrences.isNotEmpty()) {
-                var foundLineIdx = 0
+                var foundLineIdx = -1
                 for (occ in allTimestampOccurrences) {
                     if (occ.second <= currPos) {
                         foundLineIdx = occ.first
@@ -106,15 +112,15 @@ fun SongReaderScreen(
                 }
                 foundLineIdx
             } else {
-                val progress = (currPos / youtubeState.durationSec.toFloat()).coerceIn(0f, 1f)
-                (progress * (formattedLines.size - 1)).toInt().coerceIn(0, formattedLines.size - 1)
+                -1
             }
         }
     }
 
-    // Auto-scroll loop when manual autoscroll is enabled
-    LaunchedEffect(isAutoScrolling, scrollSpeed, formattedLines.size) {
-        if (isAutoScrolling && formattedLines.isNotEmpty() && !youtubeState.syncWithScroll) {
+    // Auto-scroll loop when autoscroll is enabled
+    LaunchedEffect(isAutoScrolling, scrollSpeed, formattedLines.size, youtubeState.syncWithScroll, allTimestampOccurrences.size) {
+        val isTimestampSyncing = youtubeState.syncWithScroll && allTimestampOccurrences.isNotEmpty()
+        if (isAutoScrolling && formattedLines.isNotEmpty() && !isTimestampSyncing) {
             val stepPixel = (0.8f + (scrollSpeed * 0.4f)).coerceIn(1.0f, 6.0f)
             val delayMs = 50L
             while (isAutoScrolling) {
@@ -128,9 +134,11 @@ fun SongReaderScreen(
     LaunchedEffect(activeLineIndex, youtubeState.syncWithScroll, youtubeState.isPlaying, isTimestampEditMode) {
         if (youtubeState.syncWithScroll && activeLineIndex >= 0 && youtubeState.isPlaying) {
             val targetIndex = if (isTimestampEditMode) activeLineIndex + 2 else activeLineIndex + 1
-            val currentVisible = listState.firstVisibleItemIndex
-            if (kotlin.math.abs(currentVisible - targetIndex) > 0) {
-                listState.animateScrollToItem(targetIndex)
+            if (targetIndex in 0 until formattedLines.size) {
+                val currentVisible = listState.firstVisibleItemIndex
+                if (kotlin.math.abs(currentVisible - targetIndex) > 1 && !listState.isScrollInProgress) {
+                    listState.animateScrollToItem(targetIndex)
+                }
             }
         }
     }
@@ -235,8 +243,10 @@ fun SongReaderScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onBack, modifier = Modifier.testTag("back_button")) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = PrimaryPink)
+                    StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_BACK, appLanguage)) {
+                        IconButton(onClick = onBack, modifier = Modifier.testTag("back_button")) {
+                            Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = PrimaryPink)
+                        }
                     }
 
                     val rawTitle = currentSong?.title ?: "Loading..."
@@ -285,37 +295,32 @@ fun SongReaderScreen(
                         }
                     }
 
-                    IconButton(
-                        onClick = { viewModel.toggleTimestampEditMode() },
-                        modifier = Modifier.testTag("reader_timestamp_toggle_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.MoreTime,
-                            contentDescription = "Toggle Timestamp Edit",
-                            tint = if (isTimestampEditMode) PrimaryPink else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    // Theme Switch button near Liked button
+                    StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_TOGGLE_THEME, appLanguage)) {
+                        IconButton(
+                            onClick = { viewModel.toggleStageMode() },
+                            modifier = Modifier.testTag("reader_theme_toggle_button")
+                        ) {
+                            Icon(
+                                imageVector = if (stageModeEnabled) Icons.Filled.DarkMode else Icons.Filled.LightMode,
+                                contentDescription = "Theme Toggle",
+                                tint = if (stageModeEnabled) PrimaryPink else SoftYellow
+                            )
+                        }
                     }
 
-                    IconButton(
-                        onClick = { currentSong?.let { onEditSong(it.id) } },
-                        modifier = Modifier.testTag("reader_edit_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = "Edit Song",
-                            tint = SecondaryPurple
-                        )
-                    }
-
-                    IconButton(
-                        onClick = { currentSong?.let { viewModel.toggleFavorite(it) } },
-                        modifier = Modifier.testTag("reader_fav_button")
-                    ) {
-                        Icon(
-                            imageVector = if (currentSong?.isFavorite == true) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                            contentDescription = "Favorite",
-                            tint = if (currentSong?.isFavorite == true) PrimaryPink else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    // Liked button
+                    StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_FAVORITE, appLanguage)) {
+                        IconButton(
+                            onClick = { currentSong?.let { viewModel.toggleFavorite(it) } },
+                            modifier = Modifier.testTag("reader_fav_button")
+                        ) {
+                            Icon(
+                                imageVector = if (currentSong?.isFavorite == true) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                                contentDescription = "Favorite",
+                                tint = if (currentSong?.isFavorite == true) PrimaryPink else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
@@ -368,7 +373,7 @@ fun SongReaderScreen(
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "MODE CATAT TIMESTAMP LIRIK",
+                                            text = Localization.getString(StringKey.TIMESTAMP_EDIT_MODE_TITLE, appLanguage),
                                             style = MaterialTheme.typography.labelMedium.copy(
                                                 fontWeight = FontWeight.Black,
                                                 color = PrimaryPink,
@@ -376,7 +381,7 @@ fun SongReaderScreen(
                                             )
                                         )
                                         Text(
-                                            text = "Putar audio/video lalu tekan '+ Stamp' pada baris lirik untuk mencatat timing. Baris lirik yang di-loop bisa di-stamp berkali-kali!",
+                                            text = Localization.getString(StringKey.TIMESTAMP_EDIT_MODE_DESC, appLanguage),
                                             style = MaterialTheme.typography.bodySmall.copy(
                                                 fontSize = 10.sp,
                                                 color = MaterialTheme.colorScheme.onSurface
@@ -396,7 +401,7 @@ fun SongReaderScreen(
                             fontSizeSp = fontSizeSp,
                             isActive = (index == activeLineIndex),
                             isEditMode = isTimestampEditMode,
-                            currentPlaybackTimeSec = youtubeState.currentPositionFloatSec,
+                            currentPlaybackTimeSec = if (isTimestampEditMode) youtubeState.currentPositionFloatSec else 0f,
                             onChordClick = { chordName ->
                                 viewModel.showChordDiagram(chordName)
                             },
@@ -420,6 +425,7 @@ fun SongReaderScreen(
                 transposeSemitones = transposeSemitones,
                 capoFret = capoFret,
                 isTimestampEditMode = isTimestampEditMode,
+                appLanguage = appLanguage,
                 onSetTranspose = { semitones -> viewModel.setTranspose(semitones) },
                 onSetPitch = { pitch -> viewModel.setAudioPitch(pitch) },
                 onSetCapo = { capo -> viewModel.setCapo(capo) },
@@ -433,6 +439,7 @@ fun SongReaderScreen(
                 onTogglePlay = { viewModel.toggleYouTubePlayback() },
                 onToggleSync = { viewModel.toggleSyncScrollWithVideo() },
                 onToggleTimestampEdit = { viewModel.toggleTimestampEditMode() },
+                onEditSongClick = { currentSong?.let { onEditSong(it.id) } },
                 onSeek = { targetSec -> viewModel.seekYouTubeTo(targetSec) },
                 onJump = { deltaSec -> viewModel.jumpYouTubeTime(deltaSec) },
                 onSearchClick = {
@@ -667,6 +674,7 @@ fun FloatingYouTubeWidget(
     transposeSemitones: Int,
     capoFret: Int,
     isTimestampEditMode: Boolean = false,
+    appLanguage: AppLanguage = AppLanguage.INDONESIAN,
     onSetTranspose: (Int) -> Unit,
     onSetPitch: (Int) -> Unit,
     onSetCapo: (Int) -> Unit,
@@ -676,12 +684,12 @@ fun FloatingYouTubeWidget(
     onTogglePlay: () -> Unit,
     onToggleSync: () -> Unit,
     onToggleTimestampEdit: () -> Unit = {},
+    onEditSongClick: () -> Unit = {},
     onSeek: (Float) -> Unit = {},
     onJump: (Float) -> Unit = {},
     onSearchClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var showVideo by remember { mutableStateOf(false) }
     var showControls by remember { mutableStateOf(true) }
 
     Surface(
@@ -693,40 +701,25 @@ fun FloatingYouTubeWidget(
             .testTag("floating_youtube_widget")
     ) {
         Column(modifier = Modifier.padding(10.dp)) {
-            // Embedded YouTube WebView Player (0dp size when hidden = completely invisible)
-            if (showVideo) {
+            // Embedded YouTube WebView Player (invisible background audio player)
+            Box(
+                modifier = Modifier
+                    .size(1.dp)
+                    .clipToBounds()
+            ) {
                 YouTubeWebViewPlayer(
                     videoId = youtubeState.videoId,
                     isPlaying = youtubeState.isPlaying,
                     seekToSec = youtubeState.seekToSec,
                     playbackRate = youtubeState.speedRate,
+                    pitchSemitones = 0,
                     onProgressUpdate = onProgressUpdate,
                     onStateChanged = onStateChanged,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(16f / 9f)
-                        .clip(RoundedCornerShape(12.dp))
+                    modifier = Modifier.fillMaxSize()
                 )
-                Spacer(modifier = Modifier.height(6.dp))
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(0.dp)
-                        .clipToBounds()
-                ) {
-                    YouTubeWebViewPlayer(
-                        videoId = youtubeState.videoId,
-                        isPlaying = youtubeState.isPlaying,
-                        seekToSec = youtubeState.seekToSec,
-                        playbackRate = youtubeState.speedRate,
-                        onProgressUpdate = onProgressUpdate,
-                        onStateChanged = onStateChanged,
-                        modifier = Modifier.size(1.dp)
-                    )
-                }
             }
 
-            // Header Row: Track Title & Action Icons
+            // Header Row: Track Title & Essential Tools
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -744,80 +737,145 @@ fun FloatingYouTubeWidget(
                 )
 
                 // Search Backing Track
-                IconButton(
-                    onClick = onSearchClick,
-                    modifier = Modifier.size(26.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = "Cari Track YouTube",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(15.dp)
-                    )
-                }
-
-                // Edit Timestamps Mode Toggle
-                IconButton(
-                    onClick = onToggleTimestampEdit,
-                    modifier = Modifier.size(26.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MoreTime,
-                        contentDescription = "Edit Timestamp",
-                        tint = if (isTimestampEditMode) PrimaryPink else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(15.dp)
-                    )
-                }
-
-                // Toggle Video Display (Hidden by default)
-                IconButton(
-                    onClick = {
-                        if (youtubeState.isPlaying) {
-                            onTogglePlay()
-                        }
-                        showVideo = !showVideo
-                    },
-                    modifier = Modifier.size(26.dp)
-                ) {
-                    Icon(
-                        imageVector = if (showVideo) Icons.Default.VideocamOff else Icons.Default.Videocam,
-                        contentDescription = "Toggle Video Mode",
-                        tint = if (showVideo) PrimaryPink else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(15.dp)
-                    )
-                }
-
-                // Sync Scroll Toggle Button
-                IconButton(
-                    onClick = onToggleSync,
-                    modifier = Modifier.size(26.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Sync,
-                        contentDescription = "Sync Scroll",
-                        tint = if (youtubeState.syncWithScroll) PrimaryPink else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(15.dp)
-                    )
+                StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_SEARCH_TRACK, appLanguage)) {
+                    IconButton(
+                        onClick = onSearchClick,
+                        modifier = Modifier.size(26.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = "Cari Track YouTube",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
                 }
 
                 // Expand/Collapse Musical Controls
-                IconButton(
-                    onClick = { showControls = !showControls },
-                    modifier = Modifier.size(26.dp)
-                ) {
-                    Icon(
-                        imageVector = if (showControls) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = "Toggle Controls",
-                        tint = SecondaryPurple,
-                        modifier = Modifier.size(18.dp)
-                    )
+                StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_TOGGLE_CONTROLS, appLanguage)) {
+                    IconButton(
+                        onClick = { showControls = !showControls },
+                        modifier = Modifier.size(26.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (showControls) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = "Toggle Controls",
+                            tint = SecondaryPurple,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
 
             if (showControls) {
                 Spacer(modifier = Modifier.height(6.dp))
 
-                // CARD 1: TRANSPOSE CHORD & CAPO
+                // GROUP 1: SONG & TIMING EDIT TOOLBAR (Grouped components moved from top bar)
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Edit Song Button
+                        StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_EDIT_SONG, appLanguage)) {
+                            Surface(
+                                onClick = onEditSongClick,
+                                shape = RoundedCornerShape(8.dp),
+                                color = SecondaryPurple.copy(alpha = 0.12f),
+                                modifier = Modifier.height(28.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(Icons.Default.Edit, contentDescription = null, tint = SecondaryPurple, modifier = Modifier.size(13.dp))
+                                    Text(
+                                        text = Localization.getString(StringKey.EDIT_SONG, appLanguage),
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = SecondaryPurple
+                                        )
+                                    )
+                                }
+                            }
+                        }
+
+                        // Timestamp Mode Button
+                        StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_EDIT_TIMESTAMPS, appLanguage)) {
+                            Surface(
+                                onClick = onToggleTimestampEdit,
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (isTimestampEditMode) PrimaryPink else PrimaryPink.copy(alpha = 0.12f),
+                                modifier = Modifier.height(28.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Default.MoreTime,
+                                        contentDescription = null,
+                                        tint = if (isTimestampEditMode) Color.White else PrimaryPink,
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Text(
+                                        text = Localization.getString(StringKey.EDIT_TIMESTAMPS, appLanguage),
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isTimestampEditMode) Color.White else PrimaryPink
+                                        )
+                                    )
+                                }
+                            }
+                        }
+
+                        // Sync Scroll Button
+                        StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_SYNC_SCROLL, appLanguage)) {
+                            Surface(
+                                onClick = onToggleSync,
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (youtubeState.syncWithScroll) MintGreen.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                modifier = Modifier.height(28.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Default.Sync,
+                                        contentDescription = null,
+                                        tint = if (youtubeState.syncWithScroll) MintGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Text(
+                                        text = "Sync",
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (youtubeState.syncWithScroll) MintGreen else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                // GROUP 2: TRANSPOSE CHORD & CAPO
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -834,7 +892,7 @@ fun FloatingYouTubeWidget(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    text = "Transpose Chord",
+                                    text = Localization.getString(StringKey.TRANSPOSE_CHORDS, appLanguage),
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontWeight = FontWeight.Bold,
@@ -858,24 +916,26 @@ fun FloatingYouTubeWidget(
                                 // Capo Dropdown
                                 var capoExpanded by remember { mutableStateOf(false) }
                                 Box {
-                                    Surface(
-                                        onClick = { capoExpanded = true },
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                            verticalAlignment = Alignment.CenterVertically
+                                    StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_CAPO, appLanguage)) {
+                                        Surface(
+                                            onClick = { capoExpanded = true },
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh
                                         ) {
-                                            Text(
-                                                text = if (capoFret == 0) "Capo: Off" else "Capo: $capoFret",
-                                                style = MaterialTheme.typography.labelSmall.copy(
-                                                    color = SecondaryPurple,
-                                                    fontSize = 9.sp,
-                                                    fontWeight = FontWeight.Bold
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = if (capoFret == 0) "Capo: Off" else "Capo: $capoFret",
+                                                    style = MaterialTheme.typography.labelSmall.copy(
+                                                        color = SecondaryPurple,
+                                                        fontSize = 9.sp,
+                                                        fontWeight = FontWeight.Bold
+                                                    )
                                                 )
-                                            )
-                                            Icon(Icons.Default.ExpandMore, contentDescription = null, tint = SecondaryPurple, modifier = Modifier.size(12.dp))
+                                                Icon(Icons.Default.ExpandMore, contentDescription = null, tint = SecondaryPurple, modifier = Modifier.size(12.dp))
+                                            }
                                         }
                                     }
                                     DropdownMenu(
@@ -896,11 +956,13 @@ fun FloatingYouTubeWidget(
                                 }
 
                                 // Reset Transpose
-                                IconButton(
-                                    onClick = { onSetTranspose(0) },
-                                    modifier = Modifier.size(20.dp)
-                                ) {
-                                    Icon(Icons.Default.Refresh, contentDescription = "Reset Transpose Chord", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
+                                StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_RESET_TRANSPOSE, appLanguage)) {
+                                    IconButton(
+                                        onClick = { onSetTranspose(0) },
+                                        modifier = Modifier.size(20.dp)
+                                    ) {
+                                        Icon(Icons.Default.Refresh, contentDescription = "Reset Transpose Chord", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
+                                    }
                                 }
                             }
                         }
@@ -943,7 +1005,7 @@ fun FloatingYouTubeWidget(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                // CARD 2: TRANSPOSE AUDIO (PITCH)
+                // GROUP 3: SPEED (TEMPO) - MATCHES TRANSPOSE CARD DESIGN EXACTLY!
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -960,87 +1022,7 @@ fun FloatingYouTubeWidget(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    text = "Transpose Audio",
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 11.sp
-                                    )
-                                )
-                                Text(
-                                    text = if (youtubeState.pitchSemitones >= 0) "+${youtubeState.pitchSemitones}" else "${youtubeState.pitchSemitones}",
-                                    style = MaterialTheme.typography.labelMedium.copy(
-                                        color = SecondaryPurple,
-                                        fontWeight = FontWeight.Black,
-                                        fontSize = 12.sp
-                                    )
-                                )
-                            }
-
-                            IconButton(
-                                onClick = { onSetPitch(0) },
-                                modifier = Modifier.size(20.dp)
-                            ) {
-                                Icon(Icons.Default.Refresh, contentDescription = "Reset Pitch Audio", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
-                            }
-                        }
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = "—",
-                                style = MaterialTheme.typography.labelLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold),
-                                modifier = Modifier
-                                    .clickable { onSetPitch((youtubeState.pitchSemitones - 1).coerceIn(-12, 12)) }
-                                    .padding(horizontal = 4.dp)
-                            )
-                            Slider(
-                                value = youtubeState.pitchSemitones.toFloat(),
-                                onValueChange = { onSetPitch(it.toInt()) },
-                                valueRange = -12f..12f,
-                                steps = 23,
-                                colors = SliderDefaults.colors(
-                                    thumbColor = SecondaryPurple,
-                                    activeTrackColor = SecondaryPurple,
-                                    inactiveTrackColor = SecondaryPurple.copy(alpha = 0.2f)
-                                ),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(20.dp)
-                            )
-                            Text(
-                                text = "+",
-                                style = MaterialTheme.typography.labelLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold),
-                                modifier = Modifier
-                                    .clickable { onSetPitch((youtubeState.pitchSemitones + 1).coerceIn(-12, 12)) }
-                                    .padding(horizontal = 4.dp)
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                // CARD 3: SPEED (TEMPO)
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(vertical = 6.dp, horizontal = 10.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Text(
-                                    text = "Speed",
+                                    text = Localization.getString(StringKey.SPEED_TEMPO, appLanguage),
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontWeight = FontWeight.Bold,
@@ -1058,11 +1040,13 @@ fun FloatingYouTubeWidget(
                                 )
                             }
 
-                            IconButton(
-                                onClick = { onSetSpeed(1.0f) },
-                                modifier = Modifier.size(20.dp)
-                            ) {
-                                Icon(Icons.Default.Refresh, contentDescription = "Reset Speed", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
+                            StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_RESET_SPEED, appLanguage)) {
+                                IconButton(
+                                    onClick = { onSetSpeed(1.0f) },
+                                    modifier = Modifier.size(20.dp)
+                                ) {
+                                    Icon(Icons.Default.Refresh, contentDescription = "Reset Speed", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
+                                }
                             }
                         }
 
@@ -1104,7 +1088,7 @@ fun FloatingYouTubeWidget(
                 Spacer(modifier = Modifier.height(6.dp))
             }
 
-            // GROUP 4: PLAYBACK CONTROLS & DRIFTING SEEK SLIDER
+            // GROUP 4: PLAYBACK CONTROLS & SEEK SLIDER
             var sliderPos by remember { mutableFloatStateOf(0f) }
             var isDragging by remember { mutableStateOf(false) }
 
@@ -1117,47 +1101,53 @@ fun FloatingYouTubeWidget(
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 // Jump -10s (<)
-                IconButton(
-                    onClick = { onJump(-10f) },
-                    modifier = Modifier.size(28.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Replay10,
-                        contentDescription = "Mundur 10 detik",
-                        tint = PrimaryPink,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-
-                // Play / Pause Button (|>)
-                Surface(
-                    onClick = onTogglePlay,
-                    shape = CircleShape,
-                    color = PrimaryPink,
-                    shadowElevation = 2.dp,
-                    modifier = Modifier.size(30.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
+                StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_JUMP_BACK, appLanguage)) {
+                    IconButton(
+                        onClick = { onJump(-10f) },
+                        modifier = Modifier.size(28.dp)
+                    ) {
                         Icon(
-                            imageVector = if (youtubeState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = "Play/Pause Backsound",
-                            tint = Color.White,
+                            imageVector = Icons.Default.Replay10,
+                            contentDescription = "Mundur 10 detik",
+                            tint = PrimaryPink,
                             modifier = Modifier.size(18.dp)
                         )
                     }
                 }
 
+                // Play / Pause Button (|>)
+                StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_PLAY_PAUSE, appLanguage)) {
+                    Surface(
+                        onClick = onTogglePlay,
+                        shape = CircleShape,
+                        color = PrimaryPink,
+                        shadowElevation = 2.dp,
+                        modifier = Modifier.size(30.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = if (youtubeState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                contentDescription = "Play/Pause Backsound",
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+
                 // Jump +10s (>)
-                IconButton(
-                    onClick = { onJump(10f) },
-                    modifier = Modifier.size(28.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Forward10,
-                        contentDescription = "Maju 10 detik",
-                        tint = PrimaryPink,
-                        modifier = Modifier.size(18.dp)
-                    )
+                StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_JUMP_FORWARD, appLanguage)) {
+                    IconButton(
+                        onClick = { onJump(10f) },
+                        modifier = Modifier.size(28.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Forward10,
+                            contentDescription = "Maju 10 detik",
+                            tint = PrimaryPink,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
 
                 // Draggable Slider & Time text

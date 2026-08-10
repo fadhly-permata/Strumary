@@ -44,6 +44,7 @@ fun YouTubeWebViewPlayer(
     isPlaying: Boolean,
     seekToSec: Float? = null,
     playbackRate: Float = 1.0f,
+    pitchSemitones: Int = 0,
     modifier: Modifier = Modifier,
     onProgressUpdate: (Float, Float) -> Unit = { _, _ -> },
     onStateChanged: (Boolean) -> Unit = {}
@@ -73,6 +74,9 @@ fun YouTubeWebViewPlayer(
                 firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 
                 var player;
+                var currentRate = 1.0;
+                var currentPitchSemitones = 0;
+
                 function onYouTubeIframeAPIReady() {
                     player = new YT.Player('player', {
                         height: '100%',
@@ -100,6 +104,7 @@ fun YouTubeWebViewPlayer(
                             player.playVideo();
                         }
                     }
+                    updateAudioPitchAndRate(currentRate, currentPitchSemitones);
                 }
 
                 function onPlayerStateChange(event) {
@@ -108,16 +113,103 @@ fun YouTubeWebViewPlayer(
                             window.AndroidBridge.onStateChange(false);
                         }
                     }
+                    updateAudioPitchAndRate(currentRate, currentPitchSemitones);
+                }
+
+                function findVideoElement() {
+                    try {
+                        var v = document.querySelector('video');
+                        if (v) return v;
+                    } catch(e) {}
+
+                    try {
+                        if (player && typeof player.getIframe === 'function') {
+                            var iframe = player.getIframe();
+                            if (iframe) {
+                                try {
+                                    var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+                                    if (doc) {
+                                        var iv = doc.querySelector('video');
+                                        if (iv) return iv;
+                                    }
+                                } catch(e) {}
+                            }
+                        }
+                    } catch(e) {}
+
+                    try {
+                        var iframes = document.querySelectorAll('iframe');
+                        for (var i = 0; i < iframes.length; i++) {
+                            try {
+                                var doc = iframes[i].contentDocument || (iframes[i].contentWindow && iframes[i].contentWindow.document);
+                                if (doc) {
+                                    var iv = doc.querySelector('video');
+                                    if (iv) return iv;
+                                }
+                            } catch(e) {}
+                        }
+                    } catch(e) {}
+                    return null;
+                }
+
+                function updateAudioPitchAndRate(rate, pitchSemitones) {
+                    currentRate = rate;
+                    currentPitchSemitones = pitchSemitones;
+
+                    try {
+                        var video = findVideoElement();
+                        var pitchFactor = Math.pow(2, pitchSemitones / 12.0);
+
+                        if (video) {
+                            if (pitchSemitones !== 0) {
+                                if ('preservesPitch' in video) video.preservesPitch = false;
+                                if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = false;
+                                if ('mozPreservesPitch' in video) video.mozPreservesPitch = false;
+                                video.playbackRate = rate * pitchFactor;
+                            } else {
+                                if ('preservesPitch' in video) video.preservesPitch = true;
+                                if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = true;
+                                if ('mozPreservesPitch' in video) video.mozPreservesPitch = true;
+                                video.playbackRate = rate;
+                            }
+                        }
+                    } catch(e) {}
+
+                    try {
+                        if (player && typeof player.setPlaybackRate === 'function') {
+                            if (pitchSemitones === 0) {
+                                player.setPlaybackRate(rate);
+                            }
+                        }
+                    } catch(e) {}
                 }
 
                 setInterval(function() {
-                    if (player && typeof player.getCurrentTime === 'function') {
-                        var curr = player.getCurrentTime() || 0;
-                        var dur = player.getDuration() || 0;
-                        if (window.AndroidBridge && dur > 0) {
-                            window.AndroidBridge.onTimeUpdate(curr, dur);
+                    try {
+                        if (player && typeof player.getCurrentTime === 'function') {
+                            var curr = player.getCurrentTime() || 0;
+                            var dur = player.getDuration() || 0;
+                            if (window.AndroidBridge && dur > 0) {
+                                window.AndroidBridge.onTimeUpdate(curr, dur);
+                            }
                         }
-                    }
+                    } catch(e) {}
+
+                    try {
+                        var video = findVideoElement();
+                        if (video) {
+                            var pitchFactor = Math.pow(2, currentPitchSemitones / 12.0);
+                            if (currentPitchSemitones !== 0) {
+                                if ('preservesPitch' in video) video.preservesPitch = false;
+                                if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = false;
+                                if ('mozPreservesPitch' in video) video.mozPreservesPitch = false;
+                                var targetRate = currentRate * pitchFactor;
+                                if (Math.abs(video.playbackRate - targetRate) > 0.01) {
+                                    video.playbackRate = targetRate;
+                                }
+                            }
+                        }
+                    } catch(e) {}
                 }, 250);
 
                 function controlPlay(shouldPlay) {
@@ -132,9 +224,7 @@ fun YouTubeWebViewPlayer(
                 }
 
                 function setPlaybackRate(rate) {
-                    if (player && typeof player.setPlaybackRate === 'function') {
-                        player.setPlaybackRate(rate);
-                    }
+                    updateAudioPitchAndRate(rate, currentPitchSemitones);
                 }
 
                 function seekTo(seconds) {
@@ -154,6 +244,7 @@ fun YouTubeWebViewPlayer(
     var lastEvaluatedPlayState by remember { mutableStateOf<Boolean?>(null) }
     var lastEvaluatedSeekSec by remember { mutableStateOf<Float?>(null) }
     var lastEvaluatedRate by remember { mutableFloatStateOf(1.0f) }
+    var lastEvaluatedPitch by remember { mutableIntStateOf(0) }
 
     Box(
         modifier = modifier
@@ -202,7 +293,7 @@ fun YouTubeWebViewPlayer(
                             super.onPageFinished(view, url)
                             AppLogger.s("YouTubeWebView", "Player HTML loaded")
                             val playCmd = if (isPlaying) "controlPlay(true);" else "controlPlay(false);"
-                            view?.evaluateJavascript("$playCmd setPlaybackRate($playbackRate);", null)
+                            view?.evaluateJavascript("$playCmd updateAudioPitchAndRate($playbackRate, $pitchSemitones);", null)
                         }
 
                         override fun onReceivedError(
@@ -229,6 +320,7 @@ fun YouTubeWebViewPlayer(
                     lastEvaluatedPlayState = isPlaying
                     lastEvaluatedSeekSec = seekToSec
                     lastEvaluatedRate = playbackRate
+                    lastEvaluatedPitch = pitchSemitones
                 }
             },
             update = { webView ->
@@ -237,6 +329,7 @@ fun YouTubeWebViewPlayer(
                     lastEvaluatedPlayState = isPlaying
                     lastEvaluatedSeekSec = seekToSec
                     lastEvaluatedRate = playbackRate
+                    lastEvaluatedPitch = pitchSemitones
                     webView.loadDataWithBaseURL(
                         "https://www.youtube-nocookie.com",
                         htmlContent,
@@ -254,9 +347,10 @@ fun YouTubeWebViewPlayer(
                         lastEvaluatedSeekSec = seekToSec
                         webView.evaluateJavascript("seekTo($seekToSec);", null)
                     }
-                    if (lastEvaluatedRate != playbackRate) {
+                    if (lastEvaluatedRate != playbackRate || lastEvaluatedPitch != pitchSemitones) {
                         lastEvaluatedRate = playbackRate
-                        webView.evaluateJavascript("setPlaybackRate($playbackRate);", null)
+                        lastEvaluatedPitch = pitchSemitones
+                        webView.evaluateJavascript("updateAudioPitchAndRate($playbackRate, $pitchSemitones);", null)
                     }
                 }
             },

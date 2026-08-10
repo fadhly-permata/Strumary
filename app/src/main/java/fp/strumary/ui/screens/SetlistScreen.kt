@@ -29,6 +29,8 @@ import fp.strumary.data.model.Setlist
 import fp.strumary.data.model.Song
 import fp.strumary.ui.theme.*
 import fp.strumary.ui.viewmodel.SongViewModel
+import fp.strumary.util.Localization
+import fp.strumary.util.StringKey
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,11 +41,13 @@ fun SetlistScreen(
     val setlists by viewModel.allSetlists.collectAsState()
     val selectedSetlist by viewModel.selectedSetlist.collectAsState()
     val setlistSongs by viewModel.setlistSongs.collectAsState()
+    val appLanguage by viewModel.appLanguage.collectAsState()
 
     var showCreateDialog by remember { mutableStateOf(false) }
 
     if (showCreateDialog) {
         CreateSetlistDialog(
+            appLanguage = appLanguage,
             onDismiss = { showCreateDialog = false },
             onCreate = { name, tag ->
                 viewModel.createSetlist(name, tag)
@@ -57,6 +61,7 @@ fun SetlistScreen(
         SetlistDetailView(
             setlist = selectedSetlist!!,
             songs = setlistSongs,
+            appLanguage = appLanguage,
             onBack = { viewModel.selectSetlist(Setlist(0, "")) }, // Deselect
             onOpenSong = onOpenSong
         )
@@ -78,13 +83,13 @@ fun SetlistScreen(
                 ) {
                     Column {
                         Text(
-                            text = "Gigs & Setlists",
+                            text = Localization.getString(StringKey.SETLIST_TITLE, appLanguage),
                             style = MaterialTheme.typography.headlineLarge.copy(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         )
                         Text(
-                            text = "Organize songs for live performances",
+                            text = Localization.getString(StringKey.SETLIST_SUBTITLE, appLanguage),
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -111,6 +116,7 @@ fun SetlistScreen(
                     pair.forEach { setlist ->
                         SetlistCard(
                             setlist = setlist,
+                            appLanguage = appLanguage,
                             modifier = Modifier.weight(1f),
                             onClick = { viewModel.selectSetlist(setlist) }
                         )
@@ -127,6 +133,7 @@ fun SetlistScreen(
 @Composable
 fun SetlistCard(
     setlist: Setlist,
+    appLanguage: fp.strumary.util.AppLanguage = fp.strumary.util.AppLanguage.INDONESIAN,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -192,7 +199,7 @@ fun SetlistCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "Tap to open stage list",
+                    text = Localization.getString(StringKey.SETLIST_TAP_OPEN, appLanguage),
                     style = MaterialTheme.typography.labelMedium.copy(
                         color = OnSecondaryContainer.copy(alpha = 0.7f)
                     )
@@ -206,6 +213,7 @@ fun SetlistCard(
 fun SetlistDetailView(
     setlist: Setlist,
     songs: List<Song>,
+    appLanguage: fp.strumary.util.AppLanguage = fp.strumary.util.AppLanguage.INDONESIAN,
     onBack: () -> Unit,
     onOpenSong: (Long) -> Unit
 ) {
@@ -231,17 +239,17 @@ fun SetlistDetailView(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = { inStageMode = false }) {
-                        Icon(Icons.Default.Close, contentDescription = "Exit Stage Mode", tint = PrimaryPink)
+                        Icon(Icons.Default.Close, contentDescription = Localization.getString(StringKey.EXIT_STAGE_MODE, appLanguage), tint = PrimaryPink)
                     }
                     Text(
-                        text = "STAGE MODE • ${stageSongIndex + 1}/${songs.size}",
+                        text = "${Localization.getString(StringKey.STAGE_MODE_LABEL, appLanguage).uppercase()} • ${stageSongIndex + 1}/${songs.size}",
                         style = MaterialTheme.typography.labelMedium.copy(
                             color = PrimaryPink,
                             fontWeight = FontWeight.Black
                         )
                     )
                     IconButton(onClick = { onOpenSong(currentStageSong.id) }) {
-                        Icon(Icons.Default.OpenInFull, contentDescription = "Full Reader", tint = PrimaryPink)
+                        Icon(Icons.Default.OpenInFull, contentDescription = Localization.getString(StringKey.FULL_READER, appLanguage), tint = PrimaryPink)
                     }
                 }
 
@@ -273,7 +281,7 @@ fun SetlistDetailView(
                         color = SecondaryPurple.copy(alpha = 0.4f)
                     ) {
                         Text(
-                            text = "Key: ${currentStageSong.originalKey}",
+                            text = "${Localization.getString(StringKey.KEY_LABEL, appLanguage)}: ${currentStageSong.originalKey}",
                             style = MaterialTheme.typography.titleLarge.copy(
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold
@@ -294,7 +302,7 @@ fun SetlistDetailView(
                         shape = RoundedCornerShape(20.dp)
                     ) {
                         Icon(Icons.Default.ChevronLeft, contentDescription = null)
-                        Text("Prev Song")
+                        Text(Localization.getString(StringKey.PREV_SONG, appLanguage))
                     }
 
                     Button(
@@ -303,7 +311,7 @@ fun SetlistDetailView(
                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryPink),
                         shape = RoundedCornerShape(20.dp)
                     ) {
-                        Text("Next Song")
+                        Text(Localization.getString(StringKey.NEXT_SONG, appLanguage))
                         Icon(Icons.Default.ChevronRight, contentDescription = null)
                     }
                 }
@@ -324,7 +332,7 @@ fun SetlistDetailView(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = PrimaryPink)
+                        Icon(Icons.Default.ArrowBack, contentDescription = Localization.getString(StringKey.TOOLTIP_BACK, appLanguage), tint = PrimaryPink)
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -334,7 +342,7 @@ fun SetlistDetailView(
                             )
                         )
                         Text(
-                            text = "${songs.size} songs in setlist",
+                            text = "${songs.size} ${Localization.getString(StringKey.SONGS_COUNT, appLanguage)}",
                             style = MaterialTheme.typography.labelMedium.copy(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -349,7 +357,7 @@ fun SetlistDetailView(
                     ) {
                         Icon(Icons.Default.PlayArrow, contentDescription = null)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Stage Mode")
+                        Text(Localization.getString(StringKey.STAGE_MODE_LABEL, appLanguage))
                     }
                 }
             }
@@ -357,6 +365,7 @@ fun SetlistDetailView(
             items(songs, key = { it.id }) { song ->
                 SongListItem(
                     song = song,
+                    appLanguage = appLanguage,
                     onFavoriteToggle = {},
                     onClick = { onOpenSong(song.id) }
                 )
@@ -367,6 +376,7 @@ fun SetlistDetailView(
 
 @Composable
 fun CreateSetlistDialog(
+    appLanguage: fp.strumary.util.AppLanguage = fp.strumary.util.AppLanguage.INDONESIAN,
     onDismiss: () -> Unit,
     onCreate: (String, String) -> Unit
 ) {
@@ -390,7 +400,7 @@ fun CreateSetlistDialog(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Text(
-                    text = "New Setlist",
+                    text = Localization.getString(StringKey.NEW_SETLIST, appLanguage),
                     style = MaterialTheme.typography.titleLarge.copy(
                         color = PrimaryPink,
                         fontWeight = FontWeight.Bold
@@ -400,7 +410,7 @@ fun CreateSetlistDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Setlist Name") },
+                    label = { Text(Localization.getString(StringKey.SETLIST_NAME_LABEL, appLanguage)) },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = PrimaryPink
                     ),
@@ -410,7 +420,7 @@ fun CreateSetlistDialog(
                 OutlinedTextField(
                     value = tag,
                     onValueChange = { tag = it },
-                    label = { Text("Tag (e.g. Gig, Acoustic, Practice)") },
+                    label = { Text(Localization.getString(StringKey.SETLIST_TAG_LABEL, appLanguage)) },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = PrimaryPink
                     ),
@@ -423,7 +433,7 @@ fun CreateSetlistDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Cancel")
+                        Text(Localization.getString(StringKey.CANCEL, appLanguage))
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
@@ -432,7 +442,7 @@ fun CreateSetlistDialog(
                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryPink),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Text("Create")
+                        Text(Localization.getString(StringKey.CREATE, appLanguage))
                     }
                 }
             }

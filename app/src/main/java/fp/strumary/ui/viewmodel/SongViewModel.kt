@@ -109,6 +109,14 @@ class SongViewModel(application: Application) : AndroidViewModel(application) {
     private val _stageModeEnabled = MutableStateFlow(false)
     val stageModeEnabled: StateFlow<Boolean> = _stageModeEnabled.asStateFlow()
 
+    // Multi-Language Support (Top 10 Languages managed by LocaleManager)
+    val appLanguage: StateFlow<fp.strumary.util.AppLanguage> = fp.strumary.util.LocaleManager.currentLanguage
+
+    fun setAppLanguage(language: fp.strumary.util.AppLanguage) {
+        fp.strumary.util.LocaleManager.setLanguage(language)
+        AppLogger.i("SongViewModel", "Bahasa aplikasi diubah ke: ${language.displayName} (${language.code})")
+    }
+
     // Selected Setlist Detail
     private val _selectedSetlist = MutableStateFlow<Setlist?>(null)
     val selectedSetlist: StateFlow<Setlist?> = _selectedSetlist.asStateFlow()

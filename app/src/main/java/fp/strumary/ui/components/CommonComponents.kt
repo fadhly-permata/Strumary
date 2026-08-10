@@ -114,6 +114,7 @@ fun StrumaryTopAppBar(
 @Composable
 fun StrumaryBottomNavigation(
     currentRoute: String,
+    appLanguage: fp.strumary.util.AppLanguage = fp.strumary.util.AppLanguage.INDONESIAN,
     onNavigate: (String) -> Unit
 ) {
     Surface(
@@ -131,7 +132,7 @@ fun StrumaryBottomNavigation(
             verticalAlignment = Alignment.CenterVertically
         ) {
             NavTabItem(
-                label = "Home",
+                label = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.NAV_HOME, appLanguage),
                 icon = Icons.Outlined.Home,
                 selectedIcon = Icons.Filled.Home,
                 isSelected = currentRoute == "home",
@@ -139,7 +140,7 @@ fun StrumaryBottomNavigation(
                 onClick = { onNavigate("home") }
             )
             NavTabItem(
-                label = "Create",
+                label = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.NAV_CREATE, appLanguage),
                 icon = Icons.Outlined.AddCircle,
                 selectedIcon = Icons.Filled.AddCircle,
                 isSelected = currentRoute == "create",
@@ -147,7 +148,7 @@ fun StrumaryBottomNavigation(
                 onClick = { onNavigate("create") }
             )
             NavTabItem(
-                label = "Setlists",
+                label = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.NAV_SETLISTS, appLanguage),
                 icon = Icons.Outlined.LibraryMusic,
                 selectedIcon = Icons.Filled.LibraryMusic,
                 isSelected = currentRoute == "setlists",
@@ -155,7 +156,7 @@ fun StrumaryBottomNavigation(
                 onClick = { onNavigate("setlists") }
             )
             NavTabItem(
-                label = "Profile",
+                label = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.NAV_PROFILE, appLanguage),
                 icon = Icons.Outlined.Person,
                 selectedIcon = Icons.Filled.Person,
                 isSelected = currentRoute == "profile",
@@ -414,6 +415,7 @@ fun WebScraperProgressDialog(
 fun ChordTelaSearchResultsDialog(
     searchResults: List<fp.strumary.util.ChordTelaSearchResult>?,
     isSearching: Boolean,
+    appLanguage: fp.strumary.util.AppLanguage = fp.strumary.util.AppLanguage.INDONESIAN,
     onSelectResult: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -449,20 +451,24 @@ fun ChordTelaSearchResultsDialog(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Hasil Pencarian ChordTela",
+                            text = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.AUTO_IMPORT_CHORDTELA, appLanguage),
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Bold
                             )
                         )
                         Text(
-                            text = "Pilih lagu yang ingin diunduh:",
+                            text = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.YOUTUBE_SEARCH_DIALOG_DESC, appLanguage),
                             style = MaterialTheme.typography.bodySmall.copy(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         )
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Default.Close, contentDescription = "Tutup", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.CLOSE, appLanguage),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
 
@@ -482,7 +488,7 @@ fun ChordTelaSearchResultsDialog(
                         ) {
                             CircularProgressIndicator(color = PrimaryPink, strokeWidth = 3.dp)
                             Text(
-                                text = "Mencari lagu di ChordTela.com...",
+                                text = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.SEARCHING_YOUTUBE, appLanguage),
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -504,11 +510,11 @@ fun ChordTelaSearchResultsDialog(
                             modifier = Modifier.size(48.dp)
                         )
                         Text(
-                            text = "Lagu tidak ditemukan di ChordTela.",
+                            text = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.SEARCH_NO_RESULTS_TITLE, appLanguage),
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                         )
                         Text(
-                            text = "Coba gunakan kata kunci lain (contoh: 'Ifan Seventeen') atau tempelkan URL langsung.",
+                            text = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.SEARCH_NO_RESULTS_DESC, appLanguage),
                             style = MaterialTheme.typography.bodySmall.copy(
                                 textAlign = TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -552,7 +558,7 @@ fun ChordTelaSearchResultsDialog(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = if (result.artist != "ChordTela") result.artist else "Artis tidak diketahui",
+                                            text = if (result.artist != "ChordTela") result.artist else fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.UNKNOWN_ARTIST, appLanguage),
                                             style = MaterialTheme.typography.bodySmall.copy(
                                                 color = PrimaryPink,
                                                 fontWeight = FontWeight.SemiBold
@@ -578,7 +584,10 @@ fun ChordTelaSearchResultsDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Tutup", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.CLOSE, appLanguage),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
@@ -590,13 +599,14 @@ fun ChordTelaSearchResultsDialog(
 @Composable
 fun ChordTelaWebViewDialog(
     initialUrl: String,
+    appLanguage: fp.strumary.util.AppLanguage = fp.strumary.util.AppLanguage.INDONESIAN,
     onSongExtracted: (fp.strumary.util.ChordTelaSongResult) -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var currentUrl by remember { mutableStateOf(if (initialUrl.isNotBlank()) initialUrl else "https://www.chordtela.com") }
-    var pageTitle by remember { mutableStateOf("ChordTela Browser") }
+    var pageTitle by remember { mutableStateOf(fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.CHORDTELA_BROWSER_TITLE, appLanguage)) }
     var isLoading by remember { mutableStateOf(true) }
 
     val extractChord = {
@@ -611,11 +621,11 @@ fun ChordTelaWebViewDialog(
                 val result = fp.strumary.util.ChordTelaScraper.scrapeFromHtml(rawHtml, currentUrl)
                 if (result != null && result.chordProContent.isNotBlank()) {
                     fp.strumary.util.AppLogger.s("ChordTelaWebView", "Berhasil mengekstrak chord dari WebView! Title='${result.title}'")
-                    Toast.makeText(context, "Berhasil mengimpor: ${result.title}!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "${result.title}", Toast.LENGTH_SHORT).show()
                     onSongExtracted(result)
                 } else {
                     fp.strumary.util.AppLogger.w("ChordTelaWebView", "Gagal mengekstrak chord dari WebView di $currentUrl")
-                    Toast.makeText(context, "Belum menemukan chord di halaman ini. Buka halaman lagu ChordTela.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.SEARCH_NO_RESULTS_DESC, appLanguage), Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -640,7 +650,7 @@ fun ChordTelaWebViewDialog(
                     title = {
                         Column {
                             Text(
-                                text = "ChordTela Browser",
+                                text = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.CHORDTELA_BROWSER_TITLE, appLanguage),
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                             )
                             Text(
@@ -653,12 +663,18 @@ fun ChordTelaWebViewDialog(
                     },
                     navigationIcon = {
                         IconButton(onClick = onDismiss) {
-                            Icon(Icons.Default.Close, contentDescription = "Tutup")
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.CLOSE, appLanguage)
+                            )
                         }
                     },
                     actions = {
                         IconButton(onClick = { webViewRef?.reload() }) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Muat Ulang")
+                            Icon(
+                                Icons.Default.Refresh,
+                                contentDescription = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.REFRESH, appLanguage)
+                            )
                         }
                         Button(
                             onClick = { extractChord() },
@@ -669,7 +685,12 @@ fun ChordTelaWebViewDialog(
                         ) {
                             Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Impor", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(
+                                fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.IMPORT, appLanguage),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
@@ -745,7 +766,11 @@ fun ChordTelaWebViewDialog(
                         ) {
                             Icon(Icons.Default.Download, contentDescription = null, tint = Color.White)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Impor Chord dari Halaman Ini", color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(
+                                fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.IMPORT_CHORD_FROM_PAGE, appLanguage),
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
                     }
                 }
@@ -758,6 +783,7 @@ fun ChordTelaWebViewDialog(
 fun YouTubeSearchDialog(
     searchResults: List<fp.strumary.util.YouTubeSearchResult>,
     isSearching: Boolean,
+    appLanguage: fp.strumary.util.AppLanguage = fp.strumary.util.AppLanguage.INDONESIAN,
     onSearch: (String) -> Unit,
     onSelectVideo: (fp.strumary.util.YouTubeSearchResult) -> Unit,
     onDismiss: () -> Unit
@@ -795,26 +821,33 @@ fun YouTubeSearchDialog(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Cari Backing Track YouTube",
+                            text = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.YOUTUBE_SEARCH_DIALOG_TITLE, appLanguage),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                         )
                         Text(
-                            text = "Pilih video audio untuk lagu ini:",
+                            text = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.YOUTUBE_SEARCH_DIALOG_DESC, appLanguage),
                             style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
                         )
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Default.Close, contentDescription = "Tutup", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.CLOSE, appLanguage),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
 
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Ketik judul lagu / artis...") },
+                    placeholder = { Text(fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.TYPE_KEYWORD_HINT, appLanguage)) },
                     trailingIcon = {
                         IconButton(onClick = { if (searchQuery.isNotBlank()) onSearch(searchQuery) }) {
-                            Icon(Icons.Default.Search, contentDescription = "Cari")
+                            Icon(
+                                Icons.Default.Search,
+                                contentDescription = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.SEARCH_ICON_DESC, appLanguage)
+                            )
                         }
                     },
                     singleLine = true,
@@ -836,7 +869,10 @@ fun YouTubeSearchDialog(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             CircularProgressIndicator(color = PrimaryPink, strokeWidth = 3.dp)
-                            Text("Mencari video di YouTube...", style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.SEARCHING_YOUTUBE, appLanguage),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
                         }
                     }
                 } else if (searchResults.isEmpty()) {
@@ -846,7 +882,11 @@ fun YouTubeSearchDialog(
                             .padding(vertical = 20.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("Ketik kata kunci lalu ketuk ikon Cari.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.NO_YOUTUBE_RESULTS, appLanguage),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 } else {
                     androidx.compose.foundation.lazy.LazyColumn(
@@ -873,7 +913,11 @@ fun YouTubeSearchDialog(
                                         Text(item.title, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Text("Video ID: ${item.videoId}", style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
                                     }
-                                    Icon(Icons.Default.Check, contentDescription = "Pilih", tint = PrimaryPink)
+                                    Icon(
+                                        Icons.Default.Check,
+                                        contentDescription = fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.SELECT_LANGUAGE, appLanguage),
+                                        tint = PrimaryPink
+                                    )
                                 }
                             }
                         }

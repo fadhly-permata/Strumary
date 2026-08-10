@@ -26,6 +26,10 @@ import fp.strumary.R
 import fp.strumary.ui.theme.*
 import fp.strumary.ui.viewmodel.SongViewModel
 
+import fp.strumary.util.AppLanguage
+import fp.strumary.util.Localization
+import fp.strumary.util.StringKey
+
 @Composable
 fun ProfileScreen(
     viewModel: SongViewModel,
@@ -35,6 +39,9 @@ fun ProfileScreen(
     val setlists by viewModel.allSetlists.collectAsState()
     val favoriteSongs by viewModel.favoriteSongs.collectAsState()
     val stageModeEnabled by viewModel.stageModeEnabled.collectAsState()
+    val appLanguage by viewModel.appLanguage.collectAsState()
+
+    var showLanguageDropdown by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier
@@ -86,7 +93,7 @@ fun ProfileScreen(
                             color = MintGreen.copy(alpha = 0.2f)
                         ) {
                             Text(
-                                text = "Pro Member • Offline Ready",
+                                text = Localization.getString(StringKey.PRO_MEMBER_OFFLINE, appLanguage),
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     color = MintGreen,
                                     fontWeight = FontWeight.Bold,
@@ -107,21 +114,21 @@ fun ProfileScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 StatCard(
-                    title = "Songs",
+                    title = Localization.getString(StringKey.STAT_SONGS, appLanguage),
                     value = "${allSongs.size}",
                     icon = Icons.Default.MusicNote,
                     color = PrimaryPink,
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
-                    title = "Setlists",
+                    title = Localization.getString(StringKey.STAT_SETLISTS, appLanguage),
                     value = "${setlists.size}",
                     icon = Icons.Default.QueueMusic,
                     color = SecondaryPurple,
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
-                    title = "Favorites",
+                    title = Localization.getString(StringKey.STAT_FAVORITES, appLanguage),
                     value = "${favoriteSongs.size}",
                     icon = Icons.Default.Favorite,
                     color = TertiaryBlue,
@@ -133,7 +140,7 @@ fun ProfileScreen(
         // Settings Section
         item {
             Text(
-                text = "Preferences & Stage",
+                text = Localization.getString(StringKey.PREFERENCES_TITLE, appLanguage),
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontWeight = FontWeight.Bold
                 )
@@ -168,11 +175,17 @@ fun ProfileScreen(
                             )
                             Column {
                                 Text(
-                                    text = if (stageModeEnabled) "Tema Gelap / Stage Mode" else "Tema Terang (Light Mode)",
+                                    text = Localization.getString(
+                                        if (stageModeEnabled) StringKey.THEME_DARK_STAGE else StringKey.THEME_LIGHT,
+                                        appLanguage
+                                    ),
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = if (stageModeEnabled) "High-contrast dark mode untuk panggung & malam" else "Tema terang bersih untuk latihan siang hari",
+                                    text = Localization.getString(
+                                        if (stageModeEnabled) StringKey.THEME_DARK_DESC else StringKey.THEME_LIGHT_DESC,
+                                        appLanguage
+                                    ),
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -193,6 +206,102 @@ fun ProfileScreen(
 
                     Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 
+                    // Multi-Language Selection Row
+                    Box {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showLanguageDropdown = true }
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Icon(Icons.Default.Language, contentDescription = null, tint = TertiaryBlue)
+                                Column {
+                                    Text(
+                                        text = Localization.getString(StringKey.APP_LANGUAGE_TITLE, appLanguage),
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = Localization.getString(StringKey.APP_LANGUAGE_DESC, appLanguage),
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    )
+                                }
+                            }
+
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(appLanguage.flagEmoji, fontSize = 14.sp)
+                                    Text(
+                                        text = appLanguage.nativeName,
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            color = PrimaryPink
+                                        )
+                                    )
+                                    Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = PrimaryPink)
+                                }
+                            }
+                        }
+
+                        DropdownMenu(
+                            expanded = showLanguageDropdown,
+                            onDismissRequest = { showLanguageDropdown = false },
+                            modifier = Modifier.width(260.dp)
+                        ) {
+                            Text(
+                                text = Localization.getString(StringKey.SELECT_LANGUAGE, appLanguage),
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                ),
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                            )
+                            Divider()
+                            fp.strumary.util.LocaleManager.getLanguageRepository().forEach { lang ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Row(
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(lang.flagEmoji, fontSize = 16.sp)
+                                            Column {
+                                                Text(lang.nativeName, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                                Text(lang.displayName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
+                                        }
+                                    },
+                                    onClick = {
+                                        viewModel.setAppLanguage(lang)
+                                        showLanguageDropdown = false
+                                    },
+                                    trailingIcon = {
+                                        if (lang == appLanguage) {
+                                            Icon(Icons.Default.Check, contentDescription = null, tint = PrimaryPink, modifier = Modifier.size(16.dp))
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
                     // Keep Screen Awake
                     Row(
                         modifier = Modifier
@@ -207,9 +316,12 @@ fun ProfileScreen(
                         ) {
                             Icon(Icons.Default.WbSunny, contentDescription = null, tint = SecondaryPurple)
                             Column {
-                                Text("Keep Screen Awake", fontWeight = FontWeight.Bold)
                                 Text(
-                                    "Prevent dimming during song reader",
+                                    text = Localization.getString(StringKey.KEEP_SCREEN_AWAKE, appLanguage),
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = Localization.getString(StringKey.KEEP_SCREEN_AWAKE_DESC, appLanguage),
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -243,9 +355,12 @@ fun ProfileScreen(
                         ) {
                             Icon(Icons.Default.Storage, contentDescription = null, tint = TertiaryBlue)
                             Column {
-                                Text("Local Room Database", fontWeight = FontWeight.Bold)
                                 Text(
-                                    "Songs cached offline in SQLite",
+                                    text = Localization.getString(StringKey.LOCAL_DATABASE, appLanguage),
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = Localization.getString(StringKey.LOCAL_DATABASE_DESC, appLanguage),
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -253,7 +368,7 @@ fun ProfileScreen(
                             }
                         }
 
-                        Text("Synced", color = MintGreen, fontWeight = FontWeight.Bold)
+                        Text("Offline", color = MintGreen, fontWeight = FontWeight.Bold)
                     }
 
                     Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -273,9 +388,9 @@ fun ProfileScreen(
                         ) {
                             Icon(Icons.Default.BugReport, contentDescription = null, tint = PrimaryPink)
                             Column {
-                                Text("System Log (Log Dog)", fontWeight = FontWeight.Bold)
+                                Text(Localization.getString(StringKey.SYSTEM_LOGS, appLanguage), fontWeight = FontWeight.Bold)
                                 Text(
-                                    "Pantau log ChordTela & aktivitas real device",
+                                    Localization.getString(StringKey.SYSTEM_LOG_DESC, appLanguage),
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -284,7 +399,7 @@ fun ProfileScreen(
                         }
 
                         IconButton(onClick = onOpenLogs, modifier = Modifier.testTag("open_logs_button")) {
-                            Icon(Icons.Default.ChevronRight, contentDescription = "Buka Log Dog", tint = PrimaryPink)
+                            Icon(Icons.Default.ChevronRight, contentDescription = Localization.getString(StringKey.SYSTEM_LOGS, appLanguage), tint = PrimaryPink)
                         }
                     }
                 }
@@ -306,7 +421,7 @@ fun ProfileScreen(
                     )
                 )
                 Text(
-                    text = "Digital Songbook & Chord Engine • Kotlin & Compose",
+                    text = Localization.getString(StringKey.APP_SUBTITLE, appLanguage),
                     style = MaterialTheme.typography.labelMedium.copy(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp

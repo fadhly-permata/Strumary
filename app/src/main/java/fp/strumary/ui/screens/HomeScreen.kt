@@ -31,8 +31,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fp.strumary.R
 import fp.strumary.data.model.Song
+import fp.strumary.ui.components.StrumaryTooltip
 import fp.strumary.ui.theme.*
 import fp.strumary.ui.viewmodel.SongViewModel
+import fp.strumary.util.Localization
+import fp.strumary.util.StringKey
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,6 +46,7 @@ fun HomeScreen(
     val searchQuery by viewModel.searchQuery.collectAsState()
     val searchResults by viewModel.searchResults.collectAsState()
     val allSongs by viewModel.allSongs.collectAsState()
+    val appLanguage by viewModel.appLanguage.collectAsState()
 
     var showFilterMenu by remember { mutableStateOf(false) }
     var selectedGenre by remember { mutableStateOf("All") }
@@ -64,7 +68,7 @@ fun HomeScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Discover & Play",
+                    text = Localization.getString(StringKey.HOME_TITLE, appLanguage),
                     style = MaterialTheme.typography.headlineLarge.copy(
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -95,7 +99,7 @@ fun HomeScreen(
                             onValueChange = { viewModel.setSearchQuery(it) },
                             placeholder = {
                                 Text(
-                                    "Find artist, song, or lyrics...",
+                                    Localization.getString(StringKey.SEARCH_PLACEHOLDER, appLanguage),
                                     style = MaterialTheme.typography.bodyLarge.copy(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                                     )
@@ -186,14 +190,14 @@ fun HomeScreen(
                             modifier = Modifier.size(40.dp)
                         )
                         Text(
-                            text = "Lagu tidak ditemukan",
+                            text = Localization.getString(StringKey.SEARCH_NO_RESULTS_TITLE, appLanguage),
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         )
                         Text(
-                            text = "Tidak ada lagu di database lokal yang cocok dengan \"$searchQuery\"",
+                            text = "${Localization.getString(StringKey.SEARCH_NO_RESULTS_DESC, appLanguage)} \"$searchQuery\"",
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             ),
@@ -215,7 +219,7 @@ fun HomeScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "Trending Now ",
+                                text = "${Localization.getString(StringKey.TRENDING_NOW, appLanguage)} ",
                                 style = MaterialTheme.typography.titleLarge.copy(
                                     fontWeight = FontWeight.Black
                                 )
@@ -278,8 +282,9 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val titleText = if (searchQuery.isBlank()) Localization.getString(StringKey.SONG_LIBRARY, appLanguage) else Localization.getString(StringKey.SEARCH_RESULTS, appLanguage)
                 Text(
-                    text = if (searchQuery.isBlank()) "Song Library (${filteredSongs.size})" else "Search Results (${filteredSongs.size})",
+                    text = "$titleText (${filteredSongs.size})",
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold
                     )
@@ -291,7 +296,7 @@ fun HomeScreen(
                         color = PrimaryContainer.copy(alpha = 0.5f)
                     ) {
                         Text(
-                            text = "Offline Cached",
+                            text = Localization.getString(StringKey.OFFLINE_CACHED, appLanguage),
                             style = MaterialTheme.typography.labelMedium.copy(
                                 color = OnPrimaryContainer,
                                 fontSize = 11.sp
@@ -306,6 +311,7 @@ fun HomeScreen(
         items(filteredSongs, key = { it.id }) { song ->
             SongListItem(
                 song = song,
+                appLanguage = appLanguage,
                 onFavoriteToggle = { viewModel.toggleFavorite(song) },
                 onClick = { onOpenSong(song.id) }
             )
@@ -414,7 +420,7 @@ fun TrendingCard(
     }
 }
 
-private fun getCleanSongDisplay(song: Song): Pair<String, String> {
+private fun getCleanSongDisplay(song: Song, appLanguage: fp.strumary.util.AppLanguage = fp.strumary.util.AppLanguage.INDONESIAN): Pair<String, String> {
     var title = song.title
         .replace("(?i)Kunci Gitar".toRegex(), "")
         .replace("(?i)Chord Dasar".toRegex(), "")
@@ -453,11 +459,11 @@ private fun getCleanSongDisplay(song: Song): Pair<String, String> {
     }
 
     if (artist.isBlank() || artist.equals("ChordTela", ignoreCase = true)) {
-        artist = "Artis tidak diketahui"
+        artist = Localization.getString(StringKey.UNKNOWN_ARTIST, appLanguage)
     }
 
     if (title.isBlank()) {
-        title = "Judul Lagu"
+        title = Localization.getString(StringKey.UNTITLED_SONG, appLanguage)
     }
 
     return Pair(artist, title)
@@ -466,10 +472,11 @@ private fun getCleanSongDisplay(song: Song): Pair<String, String> {
 @Composable
 fun SongListItem(
     song: Song,
+    appLanguage: fp.strumary.util.AppLanguage = fp.strumary.util.AppLanguage.INDONESIAN,
     onFavoriteToggle: () -> Unit,
     onClick: () -> Unit
 ) {
-    val (cleanArtist, cleanTitle) = getCleanSongDisplay(song)
+    val (cleanArtist, cleanTitle) = getCleanSongDisplay(song, appLanguage)
 
     Surface(
         shape = RoundedCornerShape(20.dp),

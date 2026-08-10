@@ -26,6 +26,8 @@ import fp.strumary.ui.components.YouTubeWebViewPlayer
 import fp.strumary.ui.theme.*
 import fp.strumary.ui.viewmodel.SongViewModel
 import fp.strumary.util.ChordProParser
+import fp.strumary.util.Localization
+import fp.strumary.util.StringKey
 import kotlinx.coroutines.launch
 import java.net.URLEncoder
 
@@ -51,6 +53,7 @@ fun CreateSongScreen(
     songId: Long = -1L
 ) {
     val allSongs by viewModel.allSongs.collectAsState()
+    val appLanguage by viewModel.appLanguage.collectAsState()
     val isEditing = songId > 0
 
     var title by remember { mutableStateOf("") }
@@ -127,7 +130,7 @@ fun CreateSongScreen(
                         }
                     }
                     Text(
-                        text = if (isEditing) "Edit Strumary" else "Strumary Editor",
+                        text = if (isEditing) Localization.getString(StringKey.EDIT_SONG, appLanguage) else Localization.getString(StringKey.NAV_CREATE, appLanguage),
                         style = MaterialTheme.typography.titleLarge.copy(
                             color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold
@@ -174,7 +177,7 @@ fun CreateSongScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = "Save",
+                            text = Localization.getString(StringKey.SAVE, appLanguage),
                             style = MaterialTheme.typography.labelLarge.copy(
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold
@@ -203,6 +206,7 @@ fun CreateSongScreen(
             if (webViewUrlToOpen != null) {
                 fp.strumary.ui.components.ChordTelaWebViewDialog(
                     initialUrl = webViewUrlToOpen!!,
+                    appLanguage = appLanguage,
                     onSongExtracted = { res ->
                         title = res.title
                         artist = res.artist
@@ -218,6 +222,7 @@ fun CreateSongScreen(
                 fp.strumary.ui.components.ChordTelaSearchResultsDialog(
                     searchResults = searchResultsDialogList,
                     isSearching = false,
+                    appLanguage = appLanguage,
                     onSelectResult = { selectedUrl ->
                         searchResultsDialogList = null
                         isImporting = true
@@ -275,7 +280,7 @@ fun CreateSongScreen(
                             ) {
                                 Icon(Icons.Default.Language, contentDescription = "Web", tint = PrimaryPink)
                                 Text(
-                                    text = "Auto-Import from ChordTela",
+                                    text = Localization.getString(StringKey.AUTO_IMPORT_CHORDTELA, appLanguage),
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                                 )
                             }
@@ -287,7 +292,7 @@ fun CreateSongScreen(
                                 OutlinedTextField(
                                     value = importUrl,
                                     onValueChange = { importUrl = it },
-                                    placeholder = { Text("URL atau Judul Lagu...") },
+                                    placeholder = { Text(Localization.getString(StringKey.IMPORT_URL_HINT, appLanguage)) },
                                     singleLine = true,
                                     modifier = Modifier.weight(1f),
                                     colors = OutlinedTextFieldDefaults.colors(
@@ -342,7 +347,7 @@ fun CreateSongScreen(
                                     if (isImporting) {
                                         CircularProgressIndicator(modifier = Modifier.size(16.dp), color = Color.White)
                                     } else {
-                                        Text("Import")
+                                        Text(Localization.getString(StringKey.IMPORT, appLanguage))
                                     }
                                 }
 
@@ -367,7 +372,7 @@ fun CreateSongScreen(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("Song Title *") },
+                        label = { Text(Localization.getString(StringKey.SONG_TITLE_LABEL, appLanguage)) },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = PrimaryPink,
                             focusedLabelColor = PrimaryPink
@@ -380,7 +385,7 @@ fun CreateSongScreen(
                     OutlinedTextField(
                         value = artist,
                         onValueChange = { artist = it },
-                        label = { Text("Artist Name") },
+                        label = { Text(Localization.getString(StringKey.ARTIST_NAME_LABEL, appLanguage)) },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = PrimaryPink,
                             focusedLabelColor = PrimaryPink
@@ -393,7 +398,7 @@ fun CreateSongScreen(
                     // YouTube Backsound Search & Dropdown Section
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = "YouTube Backsound Track",
+                            text = Localization.getString(StringKey.YOUTUBE_BACKSOUND_LABEL, appLanguage),
                             style = MaterialTheme.typography.labelMedium.copy(
                                 color = SecondaryPurple,
                                 fontWeight = FontWeight.Bold
@@ -412,7 +417,7 @@ fun CreateSongScreen(
                             OutlinedTextField(
                                 value = ytSearchText,
                                 onValueChange = { ytSearchText = it },
-                                placeholder = { Text(if (title.isBlank()) "Cari di YouTube (cth: sadrah for revenge)..." else "Cari YouTube ($title $artist)...") },
+                                placeholder = { Text(if (title.isBlank()) Localization.getString(StringKey.SEARCH_YOUTUBE_HINT, appLanguage) else "${Localization.getString(StringKey.SEARCH_YOUTUBE_HINT, appLanguage)} ($title $artist)...") },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f),
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -520,7 +525,7 @@ fun CreateSongScreen(
                                         text = {
                                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                                 CircularProgressIndicator(modifier = Modifier.size(16.dp))
-                                                Text("Mencari di YouTube...")
+                                                Text(Localization.getString(StringKey.SEARCHING_YOUTUBE, appLanguage))
                                             }
                                         },
                                         onClick = {}
@@ -528,7 +533,7 @@ fun CreateSongScreen(
                                 } else {
                                     if (youtubeSearchResults.isNotEmpty()) {
                                         Text(
-                                            text = "Hasil Pencarian YouTube:",
+                                            text = Localization.getString(StringKey.SEARCH_YOUTUBE_RESULTS, appLanguage),
                                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = PrimaryPink),
                                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                                         )
@@ -555,7 +560,7 @@ fun CreateSongScreen(
                                     }
 
                                     Text(
-                                        text = "Preset & Pilihan Lain:",
+                                        text = Localization.getString(StringKey.PRESETS_AND_MORE, appLanguage),
                                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = SecondaryPurple),
                                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                                     )
@@ -610,7 +615,7 @@ fun CreateSongScreen(
                                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryContainer),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Text("Key: $key", color = OnPrimaryContainer, fontWeight = FontWeight.Bold)
+                                    Text("${Localization.getString(StringKey.KEY_LABEL, appLanguage)}: $key", color = OnPrimaryContainer, fontWeight = FontWeight.Bold)
                                 }
 
                                 DropdownMenu(
@@ -643,7 +648,7 @@ fun CreateSongScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(if (youtubeState.isPlaying) "Pause Backsound" else "Putar Backsound")
+                                Text(if (youtubeState.isPlaying) Localization.getString(StringKey.PAUSE_BACKSOUND, appLanguage) else Localization.getString(StringKey.PLAY_BACKSOUND, appLanguage))
                             }
                         }
 
@@ -660,7 +665,7 @@ fun CreateSongScreen(
                             OutlinedTextField(
                                 value = youtubeUrl,
                                 onValueChange = { youtubeUrl = it },
-                                label = { Text("Paste Custom YouTube URL") },
+                                label = { Text(Localization.getString(StringKey.CUSTOM_YOUTUBE_URL_LABEL, appLanguage)) },
                                 placeholder = { Text("https://www.youtube.com/watch?v=...") },
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = PrimaryPink,
@@ -680,7 +685,7 @@ fun CreateSongScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Quick Chord Insert",
+                    text = Localization.getString(StringKey.QUICK_CHORD_INSERT, appLanguage),
                     style = MaterialTheme.typography.labelMedium.copy(
                         color = SecondaryPurple,
                         fontWeight = FontWeight.Bold
@@ -730,7 +735,7 @@ fun CreateSongScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Strumary Notation Sheet",
+                            text = Localization.getString(StringKey.NOTATION_SHEET_TITLE, appLanguage),
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp
@@ -831,7 +836,7 @@ fun CreateSongScreen(
                 Icon(Icons.Default.Save, contentDescription = null, tint = Color.White)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (isEditing) "Simpan Perubahan Lagu" else "Simpan ke Songbook",
+                    text = Localization.getString(StringKey.SAVE, appLanguage),
                     style = MaterialTheme.typography.titleMedium.copy(
                         color = Color.White,
                         fontWeight = FontWeight.Bold
