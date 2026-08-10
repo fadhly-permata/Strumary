@@ -53,3 +53,20 @@ Saat pengguna meminta melanjutkan proses revisi:
 1. **Selalu Terapkan Kompilasi**: Setiap kali menyelesaikan satu item revisi, wajib jalankan `compile_applet` untuk memastikan build aplikasi tetap sukses.
 2. **Sinkronisasi Persisten**: Selalu perbarui file `/REVISIONS.md` secara teratur saat ada perubahan status tugas.
 3. **Sistematis & Terukur**: Kerjakan revisi secara bertahap satu per satu untuk menjaga stabilitas codebase.
+
+---
+
+## 4. Laporan Kegiatan (Activity Reporting Protocol)
+
+1. **Wajib Buat Report**: Setiap kali AI Agent melakukan kegiatan / aktivitas apapun (seperti update daftar revisi, pengerjaan revisi, kuis/diskusi, refactoring, perbaikan bug, dll), AI Agent **WAJIB** menuliskan laporan ringkasan aktivitas tersebut ke dalam sebuah file markdown.
+2. **Lokasi & Naming Format**:
+   - Path Folder: `.agents/reports/`
+   - Format Format Nama File: `{{date}}_{{time}}_{{activity_kind}}.md`
+   - Contoh: `.agents/reports/2026-08-10_00-00-30_add_reporting_rule.md`
+3. **Isi Laporan**: Laporan minimal mencakup:
+   - **Waktu**: Tanggal dan waktu kegiatan
+   - **Jenis Kegiatan**: (`activity_kind`)
+   - **Deskripsi Ringkas**: Ringkasan aktivitas yang telah dilakukan
+   - **Perubahan File / Hasil**: File yang diubah/dibuat serta dampaknya
+   - **Status Build / Verifikasi**: Hasil verifikasi `compile_applet` (jika ada perubahan kode)
+
