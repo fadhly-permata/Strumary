@@ -30,8 +30,25 @@ fun StrumaryNavApp(
     val stageModeEnabled by viewModel.stageModeEnabled.collectAsState()
     val appLanguage by viewModel.appLanguage.collectAsState()
 
+    var showMetronomeDialog by remember { mutableStateOf(false) }
+    var showGuitarTunerDialog by remember { mutableStateOf(false) }
+    var editorSaveAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    if (showMetronomeDialog) {
+        fp.strumary.ui.components.MetronomeDialog(
+            onDismiss = { showMetronomeDialog = false }
+        )
+    }
+
+    if (showGuitarTunerDialog) {
+        fp.strumary.ui.components.GuitarTunerDialog(
+            onDismiss = { showGuitarTunerDialog = false }
+        )
+    }
+
     StrumaryTheme(stageMode = stageModeEnabled) {
         val showBottomBar = currentRoute in listOf("home", "create", "setlists", "profile")
+        val isEditorScreen = currentRoute == "create"
 
         Scaffold(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -41,7 +58,9 @@ fun StrumaryNavApp(
                         title = "STRUMARY",
                         stageModeEnabled = stageModeEnabled,
                         onToggleStageMode = { viewModel.toggleStageMode() },
-                        onSettingsClick = { navController.navigate("profile") }
+                        onMetronomeClick = { showMetronomeDialog = true },
+                        isEditorScreen = isEditorScreen,
+                        onSaveClick = { editorSaveAction?.invoke() }
                     )
                 }
             },
@@ -73,7 +92,9 @@ fun StrumaryNavApp(
                             viewModel = viewModel,
                             onOpenSong = { songId ->
                                 navController.navigate("song_reader/$songId")
-                            }
+                            },
+                            onMetronomeClick = { showMetronomeDialog = true },
+                            onGuitarTunerClick = { showGuitarTunerDialog = true }
                         )
                     }
 
@@ -88,7 +109,8 @@ fun StrumaryNavApp(
                             onBack = { navController.popBackStack() },
                             onEditSong = { id ->
                                 navController.navigate("create?songId=$id")
-                            }
+                            },
+                            onMetronomeClick = { showMetronomeDialog = true }
                         )
                     }
 
@@ -109,6 +131,9 @@ fun StrumaryNavApp(
                                 navController.navigate("song_reader/$newSongId") {
                                     popUpTo("home")
                                 }
+                            },
+                            onBindSaveAction = { action ->
+                                editorSaveAction = action
                             }
                         )
                     }

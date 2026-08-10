@@ -41,7 +41,9 @@ import fp.strumary.util.StringKey
 @Composable
 fun HomeScreen(
     viewModel: SongViewModel,
-    onOpenSong: (Long) -> Unit
+    onOpenSong: (Long) -> Unit,
+    onMetronomeClick: () -> Unit = {},
+    onGuitarTunerClick: () -> Unit = {}
 ) {
     val searchQuery by viewModel.searchQuery.collectAsState()
     val searchResults by viewModel.searchResults.collectAsState()
@@ -161,6 +163,87 @@ fun HomeScreen(
                             ),
                             shape = RoundedCornerShape(20.dp)
                         )
+                    }
+                }
+            }
+        }
+
+        // --- REVISI #16: MUSICIAN TOOLS CARDS (METRONOME & GUITAR TUNER) ---
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = "Peralatan Musik",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // Metronome Card
+                    Surface(
+                        onClick = { onMetronomeClick() },
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, PrimaryPink.copy(alpha = 0.4f)),
+                        shadowElevation = 2.dp,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("home_metronome_card")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = PrimaryPink.copy(alpha = 0.2f),
+                                modifier = Modifier.size(38.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Default.Timer, contentDescription = "Metronome", tint = PrimaryPink, modifier = Modifier.size(22.dp))
+                                }
+                            }
+                            Column {
+                                Text("Metronome", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+                                Text("Pengatur Ritme", style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
+                            }
+                        }
+                    }
+
+                    // Guitar Tuner Card
+                    Surface(
+                        onClick = { onGuitarTunerClick() },
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, SecondaryPurple.copy(alpha = 0.4f)),
+                        shadowElevation = 2.dp,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("home_guitar_tuner_card")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = SecondaryPurple.copy(alpha = 0.2f),
+                                modifier = Modifier.size(38.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Default.GraphicEq, contentDescription = "Guitar Tuner", tint = SecondaryPurple, modifier = Modifier.size(22.dp))
+                                }
+                            }
+                            Column {
+                                Text("Guitar Tuner", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+                                Text("Penyetem Gitar", style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
+                            }
+                        }
                     }
                 }
             }

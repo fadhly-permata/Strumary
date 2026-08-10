@@ -16,7 +16,10 @@ data class ChordTelaSongResult(
     val originalKey: String,
     val chordProContent: String,
     val sourceUrl: String,
-    val genre: String = "ChordTela"
+    val genre: String = "Pop",
+    val releaseYear: String = "",
+    val album: String = "",
+    val composer: String = ""
 )
 
 data class ChordTelaSearchResult(
@@ -26,10 +29,41 @@ data class ChordTelaSearchResult(
     val snippet: String = ""
 )
 
+data class SongMetadataResult(
+    val genre: String = "Pop",
+    val releaseYear: String = "",
+    val album: String = "",
+    val composer: String = "",
+    val cleanArtist: String = "",
+    val cleanTitle: String = ""
+)
+
 object ChordTelaScraper {
 
     private const val BASE_URL = "https://www.chordtela.com"
     private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+
+    fun sanitizeText(input: String): String {
+        return input
+            .replace(Regex("(?i)chordtela\\s*web\\s*view"), "")
+            .replace(Regex("(?i)chordtela\\.com"), "")
+            .replace(Regex("(?i)chordtela"), "")
+            .replace(Regex("(?i)kunci\\s*gitar\\s*(&|dan)?\\s*lirik"), "")
+            .replace(Regex("(?i)kunci\\s*gitar"), "")
+            .replace(Regex("(?i)chord\\s*(&|dan)?\\s*lirik"), "")
+            .replace(Regex("(?i)lirik\\s*(&|dan)?\\s*chord"), "")
+            .replace(Regex("(?i)lirik\\s*lagu"), "")
+            .replace(Regex("(?i)lirik"), "")
+            .replace(Regex("(?i)chord\\s*dasar"), "")
+            .replace(Regex("(?i)beda\\s*key"), "")
+            .replace(Regex("(?i)mudah"), "")
+            .replace(Regex("(?i)original"), "")
+            .replace(Regex("[\\[\\]\\(\\)]+"), " ")
+            .replace(Regex("[-–—|\\:]+$"), "")
+            .replace(Regex("^[-–—|\\:]+"), "")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+    }
 
     /**
      * Search ChordTela for a query or fetch directly if query is a URL.
@@ -313,7 +347,7 @@ object ChordTelaScraper {
     /**
      * Scrape ChordTela song data directly from HTML string captured in WebView.
      */
-    fun scrapeFromHtml(rawHtml: String, pageUrl: String): ChordTelaSongResult? {
+    suspend fun scrapeFromHtml(rawHtml: String, pageUrl: String): ChordTelaSongResult? = withContext(Dispatchers.IO) {
         try {
             val doc = Jsoup.parse(rawHtml, pageUrl)
 
@@ -322,29 +356,34 @@ object ChordTelaScraper {
 
             if (isCloudflareBlocked(rawTitle) || isCloudflareBlocked(doc.text().take(400))) {
                 AppLogger.w("ChordTelaScraper", "HTML yang diparse dari WebView masih memuat proteksi Cloudflare!")
-                return null
+                return@withContext null
             }
 
             val preElements = doc.select("pre.chord, pre.kunci, div.post-body pre, div.entry-content pre, pre")
             val postContainer = doc.select("div.post-body, div.entry-content, article, div[itemprop=articleBody]").firstOrNull()
 
             val formattedRawText = extractPlainTextWithLines(doc, preElements, postContainer)
-            if (formattedRawText.isBlank()) return null
+            if (formattedRawText.isBlank()) return@withContext null
 
             val chordPro = convertToChordPro(formattedRawText)
             val detectedKey = extractKeyFromText(formattedRawText)
 
-            return ChordTelaSongResult(
-                title = title,
-                artist = artist,
+            val meta = fetchSongMetadataFromGoogle(artist, title)
+
+            ChordTelaSongResult(
+                title = meta.cleanTitle.ifBlank { title },
+                artist = meta.cleanArtist.ifBlank { artist },
                 originalKey = detectedKey,
                 chordProContent = chordPro,
                 sourceUrl = pageUrl,
-                genre = "ChordTela WebView"
+                genre = meta.genre,
+                releaseYear = meta.releaseYear,
+                album = meta.album,
+                composer = meta.composer
             )
         } catch (e: Exception) {
             AppLogger.e("ChordTelaScraper", "Gagal mengurai HTML dari WebView", e)
-            return null
+            null
         }
     }
 
@@ -437,13 +476,18 @@ object ChordTelaScraper {
                 "Berhasil ekstraksi chord! Title='$title', Artist='$artist', Key='$detectedKey', Length=${chordPro.length} karakter"
             )
 
+            val meta = fetchSongMetadataFromGoogle(artist, title)
+
             return@withContext ChordTelaSongResult(
-                title = title,
-                artist = artist,
+                title = meta.cleanTitle.ifBlank { title },
+                artist = meta.cleanArtist.ifBlank { artist },
                 originalKey = detectedKey,
                 chordProContent = chordPro,
                 sourceUrl = targetUrl,
-                genre = "ChordTela Web"
+                genre = meta.genre,
+                releaseYear = meta.releaseYear,
+                album = meta.album,
+                composer = meta.composer
             )
         } catch (e: Exception) {
             AppLogger.e("ChordTelaScraper", "Gagal scraping URL: $url", e)
@@ -638,6 +682,101 @@ object ChordTelaScraper {
         }
 
         return sb.toString()
+    }
+
+    /**
+     * Auto-fetch full song metadata via Google Search (Genre, Year, Album, Composer, Clean Title & Artist)
+     */
+    suspend fun fetchSongMetadataFromGoogle(artist: String, title: String): SongMetadataResult = withContext(Dispatchers.IO) {
+        val cleanArtist = sanitizeText(artist).ifBlank { "Unknown Artist" }
+        val cleanTitle = sanitizeText(title).ifBlank { "Untitled Song" }
+
+        if (cleanArtist.isBlank() && cleanTitle.isBlank()) return@withContext SongMetadataResult(cleanArtist = cleanArtist, cleanTitle = cleanTitle)
+
+        val searchQuery = "$cleanArtist $cleanTitle song genre release year album composer".trim()
+        AppLogger.i("ChordTelaScraper", "Fetching full song metadata via Google Search for: '$searchQuery'")
+
+        val knownGenres = listOf(
+            "Hard Rock", "Pop Rock", "Alt Rock", "Alternative Rock", "Indie Rock", "Soft Rock",
+            "Pop", "Rock", "Acoustic", "Indie", "Dangdut", "Jazz", "Blues", "Metal", "Heavy Metal",
+            "Alternative", "Reggae", "R&B", "Hip Hop", "Country", "Folk", "Punk", "Ska", "Soul",
+            "Ballad", "Classical", "Gospel"
+        )
+
+        var detectedGenre = "Pop"
+        var detectedYear = ""
+        var detectedAlbum = ""
+        var detectedComposer = ""
+
+        try {
+            val googleUrl = "https://www.google.com/search?q=" + URLEncoder.encode(searchQuery, "UTF-8")
+            val doc = Jsoup.connect(googleUrl)
+                .userAgent(USER_AGENT)
+                .referrer("https://www.google.com/")
+                .ignoreHttpErrors(true)
+                .timeout(6000)
+                .get()
+
+            val fullText = doc.text()
+
+            // 1. Detect Genre
+            val found = mutableListOf<String>()
+            for (g in knownGenres) {
+                if (Pattern.compile("\\b${Pattern.quote(g)}\\b", Pattern.CASE_INSENSITIVE).matcher(fullText).find()) {
+                    if (!found.any { it.equals(g, ignoreCase = true) }) {
+                        found.add(g)
+                    }
+                }
+            }
+            if (found.isNotEmpty()) {
+                detectedGenre = found.take(2).joinToString(" / ")
+            }
+
+            // 2. Detect Release Year
+            val yearMatcher = Pattern.compile("\\b(19[5-9]\\d|20[0-2]\\d)\\b").matcher(fullText)
+            if (yearMatcher.find()) {
+                detectedYear = yearMatcher.group(1) ?: ""
+            }
+
+            // 3. Detect Album
+            val albumMatcher = Pattern.compile("(?i)(?:album|dari album)[:\\s]+([A-Za-z0-9\\s'!&\\-]+)").matcher(fullText)
+            if (albumMatcher.find()) {
+                val candidate = albumMatcher.group(1)?.take(30)?.trim() ?: ""
+                if (candidate.length > 2 && !candidate.contains("Google", ignoreCase = true)) {
+                    detectedAlbum = candidate
+                }
+            }
+
+            // 4. Detect Composer / Songwriter
+            val composerMatcher = Pattern.compile("(?i)(?:komposer|penulis lagu|pencipta|songwriter)[:\\s]+([A-Za-z0-9\\s,!&\\-]+)").matcher(fullText)
+            if (composerMatcher.find()) {
+                val candidate = composerMatcher.group(1)?.take(30)?.trim() ?: ""
+                if (candidate.length > 2 && !candidate.contains("Google", ignoreCase = true)) {
+                    detectedComposer = candidate
+                }
+            }
+
+            AppLogger.s("ChordTelaScraper", "Metadata berhasil diambil: Genre='$detectedGenre', Year='$detectedYear', Album='$detectedAlbum', Composer='$detectedComposer'")
+
+        } catch (e: Exception) {
+            AppLogger.w("ChordTelaScraper", "Google Search metadata fetch error: ${e.message}")
+        }
+
+        SongMetadataResult(
+            genre = detectedGenre.ifBlank { "Pop" },
+            releaseYear = detectedYear,
+            album = detectedAlbum,
+            composer = detectedComposer,
+            cleanArtist = cleanArtist,
+            cleanTitle = cleanTitle
+        )
+    }
+
+    /**
+     * Auto-fetch song genre via Google Search query: "[Artist] [Title] genre"
+     */
+    suspend fun fetchGenreFromGoogle(artist: String, title: String): String = withContext(Dispatchers.IO) {
+        fetchSongMetadataFromGoogle(artist, title).genre
     }
 }
 

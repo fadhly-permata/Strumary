@@ -18,5 +18,13 @@ data class Song(
     val isFavorite: Boolean = false,
     val genre: String = "Pop",
     val durationSeconds: Int = 240,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val likeCount: Int = 0,
+    val dislikeCount: Int = 0,
+    val userReaction: String = "",
+    val lastPlayedAt: Long = 0L,
+    val gistId: String = "",
+    val releaseYear: String = "",
+    val album: String = "",
+    val composer: String = ""
 )

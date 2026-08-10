@@ -7,6 +7,7 @@ import fp.strumary.data.local.AppDatabase
 import fp.strumary.data.model.Setlist
 import fp.strumary.data.model.Song
 import fp.strumary.data.repository.SongRepository
+import fp.strumary.data.remote.SupabaseCredentialManager
 import fp.strumary.util.AppLogger
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -29,12 +30,21 @@ data class YouTubePlayerState(
 class SongViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = AppDatabase.getInstance(application)
-    private val repository = SongRepository(db.songDao(), db.setlistDao())
+    val credentialManager = SupabaseCredentialManager(application)
+    private val repository = SongRepository(
+        songDao = db.songDao(),
+        setlistDao = db.setlistDao(),
+        commentDao = db.commentDao(),
+        credentialManager = credentialManager
+    )
 
     val allSongs: StateFlow<List<Song>> = repository.allSongs
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val favoriteSongs: StateFlow<List<Song>> = repository.favoriteSongs
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val recentlyPlayedSongs: StateFlow<List<Song>> = repository.recentlyPlayedSongs
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val allSetlists: StateFlow<List<Setlist>> = repository.allSetlists
@@ -391,19 +401,28 @@ class SongViewModel(application: Application) : AndroidViewModel(application) {
         key: String,
         youtubeUrl: String,
         chordProContent: String,
+        genre: String = "Pop",
+        releaseYear: String = "",
+        album: String = "",
+        composer: String = "",
         onSuccess: (Long) -> Unit
     ) {
         if (title.isBlank() || chordProContent.isBlank()) return
         viewModelScope.launch {
             val videoId = extractVideoId(youtubeUrl)
+            val cleanTitle = fp.strumary.util.ChordTelaScraper.sanitizeText(title)
+            val cleanArtist = fp.strumary.util.ChordTelaScraper.sanitizeText(artist)
             val newSong = Song(
-                title = title.trim(),
-                artist = artist.ifBlank { "Custom Artist" }.trim(),
+                title = cleanTitle.ifBlank { title.trim() },
+                artist = cleanArtist.ifBlank { artist.ifBlank { "Custom Artist" }.trim() },
                 originalKey = key.ifBlank { "C" },
                 youtubeUrl = youtubeUrl.trim(),
                 youtubeVideoId = videoId,
                 contentChordPro = chordProContent.trim(),
-                genre = "Custom"
+                genre = genre.ifBlank { "Pop" },
+                releaseYear = releaseYear.trim(),
+                album = album.trim(),
+                composer = composer.trim()
             )
             val newId = repository.insertSong(newSong)
             onSuccess(newId)
@@ -417,6 +436,10 @@ class SongViewModel(application: Application) : AndroidViewModel(application) {
         key: String,
         youtubeUrl: String,
         chordProContent: String,
+        genre: String = "Pop",
+        releaseYear: String = "",
+        album: String = "",
+        composer: String = "",
         onSuccess: () -> Unit
     ) {
         if (title.isBlank() || chordProContent.isBlank()) return
@@ -424,13 +447,19 @@ class SongViewModel(application: Application) : AndroidViewModel(application) {
             val existingSong = repository.getSongById(songId)
             val videoId = extractVideoId(youtubeUrl)
             if (existingSong != null) {
+                val cleanTitle = fp.strumary.util.ChordTelaScraper.sanitizeText(title)
+                val cleanArtist = fp.strumary.util.ChordTelaScraper.sanitizeText(artist)
                 val updatedSong = existingSong.copy(
-                    title = title.trim(),
-                    artist = artist.ifBlank { "Custom Artist" }.trim(),
+                    title = cleanTitle.ifBlank { title.trim() },
+                    artist = cleanArtist.ifBlank { artist.ifBlank { "Custom Artist" }.trim() },
                     originalKey = key.ifBlank { "C" },
                     youtubeUrl = youtubeUrl.trim(),
                     youtubeVideoId = videoId,
-                    contentChordPro = chordProContent.trim()
+                    contentChordPro = chordProContent.trim(),
+                    genre = genre.ifBlank { "Pop" },
+                    releaseYear = releaseYear.trim(),
+                    album = album.trim(),
+                    composer = composer.trim()
                 )
                 repository.updateSong(updatedSong)
                 if (_currentSong.value?.id == songId) {
@@ -513,6 +542,9 @@ class SongViewModel(application: Application) : AndroidViewModel(application) {
                     originalKey = scrapedResult.originalKey,
                     isScraped = true,
                     genre = scrapedResult.genre,
+                    releaseYear = scrapedResult.releaseYear,
+                    album = scrapedResult.album,
+                    composer = scrapedResult.composer,
                     contentChordPro = scrapedResult.chordProContent
                 )
             } else {
@@ -535,6 +567,56 @@ class SongViewModel(application: Application) : AndroidViewModel(application) {
     fun clearOnlineSearchResults() {
         _onlineSearchResults.value = null
         _isSearchingOnline.value = false
+    }
+
+    fun toggleLike(song: Song) {
+        viewModelScope.launch {
+            repository.toggleLike(song)
+            if (_currentSong.value?.id == song.id) {
+                _currentSong.value = repository.getSongById(song.id)
+            }
+        }
+    }
+
+    fun toggleDislike(song: Song) {
+        viewModelScope.launch {
+            repository.toggleDislike(song)
+            if (_currentSong.value?.id == song.id) {
+                _currentSong.value = repository.getSongById(song.id)
+            }
+        }
+    }
+
+    fun getCommentsForSong(songId: Long): StateFlow<List<fp.strumary.data.model.Comment>> {
+        return repository.getCommentsForSong(songId)
+            ?.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+            ?: MutableStateFlow(emptyList())
+    }
+
+    fun addComment(songId: Long, author: String, content: String) {
+        if (content.isBlank()) return
+        viewModelScope.launch {
+            val comment = fp.strumary.data.model.Comment(
+                songId = songId,
+                author = author.ifBlank { "Musisi Strumary" },
+                content = content.trim()
+            )
+            repository.addComment(comment)
+        }
+    }
+
+    fun recordSongPlayed(song: Song) {
+        viewModelScope.launch {
+            repository.recordSongPlayed(song)
+        }
+    }
+
+    fun updateSupabaseCredentials(pat: String, supabaseUrl: String, supabaseKey: String, defaultGistId: String) {
+        credentialManager.githubPAT = pat.trim()
+        credentialManager.supabaseUrl = supabaseUrl.trim()
+        credentialManager.supabaseAnonKey = supabaseKey.trim()
+        credentialManager.defaultGistId = defaultGistId.trim()
+        AppLogger.s("SongViewModel", "Credentials Supabase/GitHub berhasil diperbarui")
     }
 
     private fun extractVideoId(url: String): String {

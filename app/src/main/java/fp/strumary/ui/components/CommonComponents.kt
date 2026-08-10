@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.window.Dialog
@@ -47,7 +48,9 @@ fun StrumaryTopAppBar(
     title: String = "STRUMARY",
     stageModeEnabled: Boolean = false,
     onToggleStageMode: () -> Unit = {},
-    onSettingsClick: () -> Unit = {}
+    onMetronomeClick: () -> Unit = {},
+    isEditorScreen: Boolean = false,
+    onSaveClick: () -> Unit = {}
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
@@ -84,7 +87,7 @@ fun StrumaryTopAppBar(
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 IconButton(
                     onClick = onToggleStageMode,
@@ -96,15 +99,34 @@ fun StrumaryTopAppBar(
                         tint = if (stageModeEnabled) PrimaryPink else SoftYellow
                     )
                 }
-                IconButton(
-                    onClick = onSettingsClick,
-                    modifier = Modifier.testTag("settings_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = "Settings",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+
+                if (isEditorScreen) {
+                    Button(
+                        onClick = onSaveClick,
+                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryPink),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        modifier = Modifier.testTag("top_bar_save_button")
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Save,
+                                contentDescription = "Simpan",
+                                tint = Color.White,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = "Simpan",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -604,6 +626,7 @@ fun ChordTelaWebViewDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var currentUrl by remember { mutableStateOf(if (initialUrl.isNotBlank()) initialUrl else "https://www.chordtela.com") }
     var pageTitle by remember { mutableStateOf(fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.CHORDTELA_BROWSER_TITLE, appLanguage)) }
@@ -618,14 +641,16 @@ fun ChordTelaWebViewDialog(
                     htmlJson.trim('"').replace("\\\"", "\"").replace("\\n", "\n")
                 }
 
-                val result = fp.strumary.util.ChordTelaScraper.scrapeFromHtml(rawHtml, currentUrl)
-                if (result != null && result.chordProContent.isNotBlank()) {
-                    fp.strumary.util.AppLogger.s("ChordTelaWebView", "Berhasil mengekstrak chord dari WebView! Title='${result.title}'")
-                    Toast.makeText(context, "${result.title}", Toast.LENGTH_SHORT).show()
-                    onSongExtracted(result)
-                } else {
-                    fp.strumary.util.AppLogger.w("ChordTelaWebView", "Gagal mengekstrak chord dari WebView di $currentUrl")
-                    Toast.makeText(context, fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.SEARCH_NO_RESULTS_DESC, appLanguage), Toast.LENGTH_LONG).show()
+                coroutineScope.launch {
+                    val result = fp.strumary.util.ChordTelaScraper.scrapeFromHtml(rawHtml, currentUrl)
+                    if (result != null && result.chordProContent.isNotBlank()) {
+                        fp.strumary.util.AppLogger.s("ChordTelaWebView", "Berhasil mengekstrak chord dari WebView! Title='${result.title}'")
+                        Toast.makeText(context, "${result.title}", Toast.LENGTH_SHORT).show()
+                        onSongExtracted(result)
+                    } else {
+                        fp.strumary.util.AppLogger.w("ChordTelaWebView", "Gagal mengekstrak chord dari WebView di $currentUrl")
+                        Toast.makeText(context, fp.strumary.util.Localization.getString(fp.strumary.util.StringKey.SEARCH_NO_RESULTS_DESC, appLanguage), Toast.LENGTH_LONG).show()
+                    }
                 }
             }
         }

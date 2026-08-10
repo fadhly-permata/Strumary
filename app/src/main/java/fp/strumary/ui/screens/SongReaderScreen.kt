@@ -49,7 +49,8 @@ fun SongReaderScreen(
     songId: Long,
     viewModel: SongViewModel,
     onBack: () -> Unit,
-    onEditSong: (Long) -> Unit = {}
+    onEditSong: (Long) -> Unit = {},
+    onMetronomeClick: () -> Unit = {}
 ) {
     val currentSong by viewModel.currentSong.collectAsState()
     val transposeSemitones by viewModel.transposeSemitones.collectAsState()
@@ -295,6 +296,20 @@ fun SongReaderScreen(
                         }
                     }
 
+                    // Metronome Button
+                    StrumaryTooltip(tooltipText = "Metronome") {
+                        IconButton(
+                            onClick = { onMetronomeClick() },
+                            modifier = Modifier.testTag("reader_metronome_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Timer,
+                                contentDescription = "Metronome",
+                                tint = PrimaryPink
+                            )
+                        }
+                    }
+
                     // Theme Switch button near Liked button
                     StrumaryTooltip(tooltipText = Localization.getString(StringKey.TOOLTIP_TOGGLE_THEME, appLanguage)) {
                         IconButton(
@@ -393,6 +408,66 @@ fun SongReaderScreen(
                         }
                     }
 
+                    // Informasi Lagu Card (Genre, Tahun Rilis, Album, Komposer)
+                    item {
+                        if (song.genre.isNotBlank() || song.releaseYear.isNotBlank() || song.album.isNotBlank() || song.composer.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 6.dp)
+                            ) {
+                                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(15.dp), tint = PrimaryPink)
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = "Informasi Detail Lagu",
+                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = PrimaryPink)
+                                        )
+                                    }
+
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        modifier = Modifier.padding(top = 2.dp)
+                                    ) {
+                                        if (song.genre.isNotBlank()) {
+                                            AssistChip(
+                                                onClick = {},
+                                                label = { Text("Genre: ${song.genre}", style = MaterialTheme.typography.labelSmall) },
+                                                colors = AssistChipDefaults.assistChipColors(containerColor = PrimaryPink.copy(alpha = 0.12f), labelColor = PrimaryPink)
+                                            )
+                                        }
+                                        if (song.releaseYear.isNotBlank()) {
+                                            AssistChip(
+                                                onClick = {},
+                                                label = { Text("Tahun: ${song.releaseYear}", style = MaterialTheme.typography.labelSmall) },
+                                                colors = AssistChipDefaults.assistChipColors(containerColor = SecondaryPurple.copy(alpha = 0.12f), labelColor = SecondaryPurple)
+                                            )
+                                        }
+                                        if (song.album.isNotBlank()) {
+                                            AssistChip(
+                                                onClick = {},
+                                                label = { Text("Album: ${song.album}", style = MaterialTheme.typography.labelSmall) },
+                                                colors = AssistChipDefaults.assistChipColors(containerColor = SoftYellow.copy(alpha = 0.15f), labelColor = MaterialTheme.colorScheme.onSurface)
+                                            )
+                                        }
+                                        if (song.composer.isNotBlank()) {
+                                            AssistChip(
+                                                onClick = {},
+                                                label = { Text("Komposer: ${song.composer}", style = MaterialTheme.typography.labelSmall) },
+                                                colors = AssistChipDefaults.assistChipColors(containerColor = MintGreen.copy(alpha = 0.15f), labelColor = MaterialTheme.colorScheme.onSurface)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     // Lyric & ChordPro Sheet Render Items
                     itemsIndexed(formattedLines, key = { index, _ -> index }) { index, line ->
                         ChordProLineComposable(
@@ -415,6 +490,201 @@ fun SongReaderScreen(
                                 onLineClick(lineIdx)
                             }
                         )
+                    }
+
+                    // --- REVISI #14: YOUTUBE-STYLE LIKE & DISLIKE REACTION BAR ---
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Start,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(24.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    // Like Button
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .clickable { viewModel.toggleLike(song) }
+                                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                                            .testTag("like_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = if (song.userReaction == "LIKE") Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                                            contentDescription = "Like",
+                                            tint = if (song.userReaction == "LIKE") PrimaryPink else MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = "${song.likeCount}",
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (song.userReaction == "LIKE") PrimaryPink else MaterialTheme.colorScheme.onSurface
+                                            )
+                                        )
+                                    }
+
+                                    VerticalDivider(
+                                        modifier = Modifier
+                                            .height(18.dp)
+                                            .padding(horizontal = 8.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant
+                                    )
+
+                                    // Dislike Button
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .clickable { viewModel.toggleDislike(song) }
+                                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                                            .testTag("dislike_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = if (song.userReaction == "DISLIKE") Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
+                                            contentDescription = "Dislike",
+                                            tint = if (song.userReaction == "DISLIKE") Color.Red else MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = "${song.dislikeCount}",
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (song.userReaction == "DISLIKE") Color.Red else MaterialTheme.colorScheme.onSurface
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // --- REVISI #13: SONG COMMENTS & COMMUNITY DISCUSSION SECTION ---
+                    item {
+                        val commentsState by viewModel.getCommentsForSong(song.id).collectAsState(initial = emptyList())
+                        var newCommentText by remember { mutableStateOf("") }
+                        var authorText by remember { mutableStateOf("Musisi Strumary") }
+
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            shadowElevation = 2.dp,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(Icons.Default.Comment, contentDescription = null, tint = PrimaryPink)
+                                        Text(
+                                            text = "Komentar & Diskusi (${commentsState.size})",
+                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                        )
+                                    }
+                                }
+
+                                // Input Comment Box
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedTextField(
+                                        value = newCommentText,
+                                        onValueChange = { newCommentText = it },
+                                        placeholder = { Text("Tulis komentar atau tips bermain...") },
+                                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryPink),
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.End
+                                    ) {
+                                        Button(
+                                            onClick = {
+                                                if (newCommentText.isNotBlank()) {
+                                                    viewModel.addComment(song.id, authorText, newCommentText)
+                                                    newCommentText = ""
+                                                }
+                                            },
+                                            enabled = newCommentText.isNotBlank(),
+                                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryPink),
+                                            shape = RoundedCornerShape(12.dp)
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Text("Kirim", fontWeight = FontWeight.Bold)
+                                                Icon(Icons.Default.Send, contentDescription = "Kirim", modifier = Modifier.size(16.dp))
+                                            }
+                                        }
+                                    }
+                                }
+
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                                // Comments List
+                                if (commentsState.isEmpty()) {
+                                    Text(
+                                        text = "Belum ada komentar. Jadilah yang pertama memberikan masukan!",
+                                        style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+                                        modifier = Modifier.padding(vertical = 8.dp)
+                                    )
+                                } else {
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        commentsState.forEach { c ->
+                                            Surface(
+                                                shape = RoundedCornerShape(12.dp),
+                                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Column(modifier = Modifier.padding(10.dp)) {
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Text(
+                                                            text = c.author,
+                                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = SecondaryPurple
+                                                            )
+                                                        )
+                                                    }
+                                                    Spacer(modifier = Modifier.height(4.dp))
+                                                    Text(
+                                                        text = c.content,
+                                                        style = MaterialTheme.typography.bodyMedium.copy(
+                                                            color = MaterialTheme.colorScheme.onSurface
+                                                        )
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

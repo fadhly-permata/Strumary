@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
+import fp.strumary.data.model.Comment
 import fp.strumary.data.model.Setlist
 import fp.strumary.data.model.SetlistSong
 import fp.strumary.data.model.Song
@@ -13,14 +14,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Database(
-    entities = [Song::class, Setlist::class, SetlistSong::class],
-    version = 1,
+    entities = [Song::class, Setlist::class, SetlistSong::class, Comment::class],
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun songDao(): SongDao
     abstract fun setlistDao(): SetlistDao
+    abstract fun commentDao(): CommentDao
 
     companion object {
         @Volatile
@@ -33,6 +35,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "strumary_database"
                 )
+                    .fallbackToDestructiveMigration()
                     .addCallback(DatabaseCallback(context))
                     .build()
                 INSTANCE = instance
